@@ -41,8 +41,10 @@ h1{margin:0;font-family:"Barlow Condensed","Instrument Sans",system-ui,sans-seri
 @media(max-width:560px){details.gcard>summary{grid-template-columns:44px minmax(0,1fr) 1.2em}details.gcard>summary .gb{grid-column:2/4;grid-row:3;justify-self:start;white-space:normal;margin-left:0}details.gcard>summary .gm{grid-column:2/4;overflow-wrap:anywhere}details.gcard>summary .gt{grid-column:2/3;overflow-wrap:anywhere}details.gcard>summary::before{grid-column:3}}
 @media(max-height:520px) and (orientation:landscape) and (pointer:coarse){.wrap{padding:8px 14px 28px}header{padding:8px 16px 16px;margin-bottom:8px;border-radius:12px;align-items:center}h1{font-size:1.5rem}.brand svg{width:28px;height:28px}.totals{gap:2px 20px}.totals b{font-size:1.1rem;line-height:1.15}.totals span{font-size:.7rem}header .ridge{height:28%}.bar{margin-bottom:6px;gap:6px}.mbtn{padding:5px 14px}.ovl .dlg{max-height:calc(100vh - 16px);overflow-y:auto}}
 .navdd{display:contents}.hamb{display:none}
+@media(max-width:340px){h1{font-size:1.5rem}.totals{gap:4px}.totals b{font-size:.8rem}}
 @media(max-width:560px),(max-height:520px) and (orientation:landscape) and (pointer:coarse){
-header{padding-right:62px}
+header .brand{padding-right:52px}
+header{padding-left:14px;padding-right:12px}
 .hamb{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;position:absolute;top:10px;right:10px;z-index:3;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .hamb i{display:block;width:20px;height:2.5px;border-radius:2px;background:currentColor;transition:transform .15s,opacity .15s}
 .hamb[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -51,8 +53,8 @@ header{padding-right:62px}
 .hamb[aria-expanded="true"] i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 .totals{flex:1 1 100%;flex-wrap:nowrap;justify-content:space-between;gap:6px}
 .totals div{flex:1 1 auto;min-width:min-content}
-.totals .lg{display:none}.totals .sm{display:block}
-.totals b{white-space:nowrap;font-size:clamp(.9rem,4.3vw,1.4rem)}
+.totals .lg{display:none}.totals .sm{display:block;white-space:nowrap;font-size:clamp(.62rem,2.9vw,.78rem)}
+.totals b{white-space:nowrap;font-size:clamp(.85rem,4vw,1.4rem)}
 .totals span{line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}
 .bar{position:relative;margin-bottom:6px}
 #msg:empty{display:none}
