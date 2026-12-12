@@ -37,6 +37,8 @@ h1{margin:0;font-family:"Barlow Condensed","Instrument Sans",system-ui,sans-seri
 .totals span{font-size:.85rem;color:var(--muted)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
 @media(max-width:560px){.wrap{padding:12px 12px 40px}header{padding:14px 16px 34px;margin-bottom:12px;gap:8px 18px}h1{font-size:1.9rem}.brand svg{width:36px;height:36px}.totals{gap:6px 20px}.totals b{font-size:1.35rem}.totals span{font-size:.78rem}}
+@media(max-width:560px){details.gcard>summary{grid-template-columns:44px minmax(0,1fr) 1.2em}details.gcard>summary .gb{grid-column:2/4;grid-row:3;justify-self:start;white-space:normal;margin-left:0}details.gcard>summary .gm{grid-column:2/4;overflow-wrap:anywhere}details.gcard>summary .gt{grid-column:2/3;overflow-wrap:anywhere}details.gcard>summary::before{grid-column:3}}
+@media(max-height:520px) and (orientation:landscape) and (pointer:coarse){.wrap{padding:8px 14px 28px}header{padding:8px 16px 16px;margin-bottom:8px;border-radius:12px;align-items:center}h1{font-size:1.5rem}.brand svg{width:28px;height:28px}.totals{gap:2px 20px}.totals b{font-size:1.1rem;line-height:1.15}.totals span{font-size:.7rem}header .ridge{height:28%}.bar{margin-bottom:6px;gap:6px}.mbtn{padding:5px 14px}.ovl .dlg{max-height:calc(100vh - 16px);overflow-y:auto}}
 .menu{position:relative}
 .mpop{position:absolute;top:100%;left:0;margin-top:6px;min-width:250px;z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .mpop[hidden]{display:none}
