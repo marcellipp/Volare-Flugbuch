@@ -548,7 +548,7 @@ let profMode="alt",showTh=false,showTb=false,showEx={v:false,c:false,s:false,h:f
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open("flugbuch",3);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("f"))d.createObjectStore("f",{keyPath:"id"});if(!d.objectStoreNames.contains("s"))d.createObjectStore("s",{keyPath:"id"});if(!d.objectStoreNames.contains("g"))d.createObjectStore("g",{keyPath:"id"})};r.onsuccess=()=>{r.result.onversionchange=()=>{try{r.result.close()}catch(e){}};res(r.result)};r.onerror=()=>res(null);r.onblocked=()=>{const m=document.getElementById("msg");if(m)m.textContent="Das Flugbuch ist in einem anderen Tab oder Fenster noch geöffnet (ältere Version). Bitte alle anderen Flugbuch-Tabs schliessen, dann lädt diese Seite weiter."}}catch(e){res(null)}})}
 const dbAll=()=>new Promise(res=>{if(!db)return res([]);try{const q=db.transaction("f").objectStore("f").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}});
 const dbPut=f=>{if(f.foreign){try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}return}if(fm){dirty();return}try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}};
-const dbDel=id=>{const xf=flights.find(y=>y.id===id);if(xf&&xf.foreign){try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}return}tombSet("f:"+id);odDirty();if(fm){const x=flights.find(y=>y.id===id);if(!(x&&x.manual))hiddenIds.add(id);dirty();updDir();return}try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}};
+const dbDel=id=>{const xf=flights.find(y=>y.id===id);if(xf&&xf.foreign){try{const d=JSON.parse(localStorage.getItem("fb_fgdel")||"[]");d.push(id);localStorage.setItem("fb_fgdel",JSON.stringify(d.slice(-500)))}catch(e){}try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}return}tombSet("f:"+id);odDirty();if(fm){const x=flights.find(y=>y.id===id);if(!(x&&x.manual))hiddenIds.add(id);dirty();updDir();return}try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}};
 const sAll=()=>new Promise(res=>{if(!db)return res([]);try{const q=db.transaction("s").objectStore("s").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}});
 const sPut=x=>{odDirty();if(fm){dirty();return}try{db&&db.transaction("s","readwrite").objectStore("s").put(x)}catch(e){}};
 const sDel=id=>{tombSet("s:"+id);odDirty();if(fm){dirty();return}try{db&&db.transaction("s","readwrite").objectStore("s").delete(id)}catch(e){}};
@@ -5218,8 +5218,11 @@ function buddyIgc(b){
 /* Alle Buddy-Flüge stehen auch unter «Fremde Flüge» (einmal pro Buddy; wer dort gelöscht wird, kommt nicht wieder) */
 function buddiesToForeign(){
   const own=fgMode?mainFl:flights,fg=fgMode?flights:foreignFl;if(!own||!fg)return 0;let m=0;
+  let gone;try{gone=new Set(JSON.parse(localStorage.getItem("fb_fgdel")||"[]"))}catch(e){gone=new Set()}
   for(const a of own)for(const b of (a.bud||[])){
-    if(b.fid||!b.pt||b.pt.length<2)continue;
+    /* Verweist der Buddy auf einen Fremdflug, den es auf diesem Gerät nicht gibt (zum Beispiel nach einem Adresswechsel), wird er neu angelegt – ausser du hast ihn selbst gelöscht */
+    if(b.fid){if(fg.some(x=>x.id===b.fid)||gone.has(b.fid))continue;delete b.fid}
+    if(!b.pt||b.pt.length<2)continue;
     const hit=fg.find(g=>Math.abs(g.ts-b.ts)<30000&&Math.abs(g.dur-b.dur)<15);
     if(hit){b.fid=hit.id;touch(a);continue}
     let g=null;try{const raw=buddyIgc(b);g=parseIGC(raw);if(g){g.raw=raw}}catch(e){}
