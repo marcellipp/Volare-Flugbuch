@@ -536,7 +536,7 @@ function askConfirm(text,ok,danger){
 const dec=(n,d=1)=>n.toFixed(d).replace(".",",");
 
 let db=null,flights=[],sites=[],sel=null,downloads=null;
-let foreignFl=[],fgMode=false,mainFl=null,mainSel=null;
+let foreignFl=[],fgMode=false,mainFl=null,mainSel=null,fgT=0;
 const fgSort=(a,b)=>(b.added||0)-(a.added||0)||b.ts-a.ts;
 let fm=false,fileH=new Map(),hiddenIds=new Set(),dataPrev={},dirtyT=0;
 const META=["vehG","vehGt","site","siteAuto","country","brand","gtype","tandem","guest","notes","buddies","noStat","gid","hid","rid","media","videos","links","wx","gnd","ter","fav","landG","landGT","bud","upd","tzm","tzl","tzs","tzn","tzc"],METASET=new Set([...META,"name"]);
@@ -547,8 +547,8 @@ let profMode="alt",showTh=false,showTb=false,showEx={v:false,c:false,s:false,h:f
 /* ---------- Speicher (IndexedDB im Browser, oder im Ordner-Modus der Flugbuch-Ordner) ---------- */
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open("flugbuch",3);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("f"))d.createObjectStore("f",{keyPath:"id"});if(!d.objectStoreNames.contains("s"))d.createObjectStore("s",{keyPath:"id"});if(!d.objectStoreNames.contains("g"))d.createObjectStore("g",{keyPath:"id"})};r.onsuccess=()=>{r.result.onversionchange=()=>{try{r.result.close()}catch(e){}};res(r.result)};r.onerror=()=>res(null);r.onblocked=()=>{const m=document.getElementById("msg");if(m)m.textContent="Das Flugbuch ist in einem anderen Tab oder Fenster noch geöffnet (ältere Version). Bitte alle anderen Flugbuch-Tabs schliessen, dann lädt diese Seite weiter."}}catch(e){res(null)}})}
 const dbAll=()=>new Promise(res=>{if(!db)return res([]);try{const q=db.transaction("f").objectStore("f").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}});
-const dbPut=f=>{if(f.foreign){try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}return}if(fm){dirty();return}try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}};
-const dbDel=id=>{const xf=flights.find(y=>y.id===id);if(xf&&xf.foreign){try{const d=JSON.parse(localStorage.getItem("fb_fgdel")||"[]");d.push(id);localStorage.setItem("fb_fgdel",JSON.stringify(d.slice(-500)))}catch(e){}try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}return}tombSet("f:"+id);odDirty();if(fm){const x=flights.find(y=>y.id===id);if(!(x&&x.manual))hiddenIds.add(id);dirty();updDir();return}try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}};
+const dbPut=f=>{if(f.foreign){try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}fgDirty();return}if(fm){dirty();return}try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}};
+const dbDel=id=>{const xf=flights.find(y=>y.id===id);if(xf&&xf.foreign){fgGoneAdd(id);tombSet("x:"+id);odDirty();fgFileDel(id);try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}return}tombSet("f:"+id);odDirty();if(fm){const x=flights.find(y=>y.id===id);if(!(x&&x.manual))hiddenIds.add(id);dirty();updDir();return}try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}};
 const sAll=()=>new Promise(res=>{if(!db)return res([]);try{const q=db.transaction("s").objectStore("s").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}});
 const sPut=x=>{odDirty();if(fm){dirty();return}try{db&&db.transaction("s","readwrite").objectStore("s").put(x)}catch(e){}};
 const sDel=id=>{tombSet("s:"+id);odDirty();if(fm){dirty();return}try{db&&db.transaction("s","readwrite").objectStore("s").delete(id)}catch(e){}};
@@ -5840,9 +5840,55 @@ async function writeData(){
   dataPrev=o;
   try{await writeJSON("flugbuch-daten.json",o)}catch(e){$("#msg").textContent="Speichern im Flugbuch-Ordner nicht möglich (Zugriff erlaubt?)."}
 }
-async function listIgc(dir,path,out,depth){for await(const[nm,h]of dir.entries()){if(h.kind==="file"&&/\.igc$/i.test(nm))out.push([path+nm,h]);else if(h.kind==="directory"&&depth<3&&!nm.startsWith("."))await listIgc(h,path+nm+"/",out,depth+1)}}
+async function listIgc(dir,path,out,depth){for await(const[nm,h]of dir.entries()){if(h.kind==="file"&&/\.igc$/i.test(nm))out.push([path+nm,h]);else if(h.kind==="directory"&&depth<3&&!nm.startsWith(".")&&!(depth===0&&nm==="fremde"))await listIgc(h,path+nm+"/",out,depth+1)}}
 let forceParse=false;
 const needsParse=f=>forceParse||!(f&&f.igcV===1&&f.tv===12&&f.exf&&f.tb&&f.cl&&f.gl&&f.vmax!=null&&f.pd&&f.ext&&f.tseg&&f.pt&&("xc" in f)&&f.pa);
+/* Fremde Flüge im Ordner-Modus: IGC-Dateien in fremde/, ihre Angaben in fremde/fremde-daten.json (eigene Flüge bleiben davon getrennt) */
+const FG_SKIP=new Set(["ter","media","videos"]);
+function fgGone(){try{return new Set(JSON.parse(localStorage.getItem("fb_fgdel")||"[]"))}catch(e){return new Set()}}
+function fgGoneAdd(id){try{const d=JSON.parse(localStorage.getItem("fb_fgdel")||"[]");d.push(id);localStorage.setItem("fb_fgdel",JSON.stringify(d.slice(-500)))}catch(e){}}
+function fgMeta(f){const m={};for(const k of [...META,"fpilot","added"]){if(FG_SKIP.has(k))continue;const v=f[k];if(v!==undefined&&v!==""&&v!==false&&v!==null)m[k]=v}return m}
+async function fgDir(create){try{return await dirH.getDirectoryHandle("fremde",{create:!!create})}catch(e){return null}}
+async function fgReadJ(d){try{return JSON.parse(await(await(await d.getFileHandle("fremde-daten.json")).getFile()).text())}catch(e){return null}}
+function fgDirty(){if(!fm||!dirH||fgMode)return;clearTimeout(fgT);fgT=setTimeout(()=>{fgSave().catch(()=>{})},1500)}
+let fgBusy=false;
+async function fgSave(){
+  if(!fm||!dirH||fgMode||fgBusy)return;fgBusy=true;
+  try{
+    if(!await dirOk(false))return;
+    const L=foreignFl.filter(f=>f.foreign&&f.raw);let d=await fgDir();
+    if(!d&&!L.length)return;
+    d=d||await fgDir(true);if(!d)return;
+    const gone=fgGone(),old=(await fgReadJ(d))||{},o={v:1,flights:{}};
+    for(const id in (old.flights||{}))if(!gone.has(id))o.flights[id]=old.flights[id];
+    for(const f of L){
+      o.flights[f.id]=fgMeta(f);
+      let have=true;try{await d.getFileHandle(f.id+".igc")}catch(e){have=false}
+      if(!have){const h=await d.getFileHandle(f.id+".igc",{create:true}),w=await h.createWritable();await w.write(f.raw);await w.close()}
+    }
+    const h=await d.getFileHandle("fremde-daten.json",{create:true}),w=await h.createWritable();await w.write(JSON.stringify(o));await w.close();
+  }finally{fgBusy=false}
+}
+async function fgFileDel(id){
+  if(!fm||!dirH)return;
+  try{const d=await fgDir();if(!d)return;try{await d.removeEntry(id+".igc")}catch(e){}
+    const o=await fgReadJ(d);if(o&&o.flights&&id in o.flights){delete o.flights[id];const h=await d.getFileHandle("fremde-daten.json",{create:true}),w=await h.createWritable();await w.write(JSON.stringify(o));await w.close()}}catch(e){}
+}
+async function fgLoad(){
+  if(!fm||!dirH||fgMode)return 0;
+  const d=await fgDir();
+  try{if(!db)db=await dbP;await loadForeign()}catch(e){}
+  if(!d){fgDirty();return 0}
+  const meta=((await fgReadJ(d))||{}).flights||{},gone=fgGone();let n=0;
+  for await(const[nm,h]of d.entries()){
+    const m=/^(fg_.+)\.igc$/i.exec(nm);if(!m||h.kind!=="file")continue;const id=m[1];
+    if(gone.has(id)||foreignFl.some(x=>x.id===id))continue;
+    try{const raw=await readText(await h.getFile()),f=parseIGC(raw);if(!f)continue;
+      f.id=id;f.raw=raw;f.name=id+".igc";f.site=f.site??"";f.notes=f.notes??"";Object.assign(f,meta[id]||{});f.foreign=true;f.added=f.added||Date.now()+n;applyIgc(f);foreignFl.push(f);dbPut(f);n++}catch(e){}
+  }
+  if(n)foreignFl.sort(fgSort);
+  fgDirty();return n;
+}
 async function loadFolder(){
   const msg=t=>{$("#msg").textContent=t};
   msg("Lese Flugbuch-Ordner …");
@@ -5866,6 +5912,7 @@ async function loadFolder(){
   repairText();$("#gate").hidden=true;updDir();renderAll();renderSites();
   msg(flights.length+" Flüge aus dem Ordner gelesen"+(parsed?" ("+parsed+" neu ausgewertet)":"")+(bad?", "+bad+" nicht lesbar":"")+(hiddenIds.size?", "+hiddenIds.size+" ausgeblendet":""));
   if(applySites())renderAll();
+  try{await fgLoad()}catch(e){}
   autoSites().then(()=>fillCountries(true)).then(()=>syncBuddies());
   odStart();
 }
@@ -6002,21 +6049,21 @@ async function odPutData(obj,etag){
   if(!r.ok)throw odErr(r);
   const j=await r.json().catch(()=>({}));return j.eTag||"";
 }
-async function odListIgc(){
-  const ids=new Set();let u=odP("igc")+":/children?$select=name&$top=999";
+async function odListIgc(dir){
+  dir=dir||"igc";const ids=new Set();let u=odP(dir)+":/children?$select=name&$top=999";
   while(u){const r=await odFetch(u);if(r.status===404)return ids;if(!r.ok)throw odErr(r);const j=await r.json();(j.value||[]).forEach(x=>{const m=/^(.+)\.igc$/i.exec(x.name||"");if(m)ids.add(m[1])});u=j["@odata.nextLink"]||null}
   return ids;
 }
-async function odPutIgc(id,raw){
-  const put=()=>odFetch(odP("igc/"+id+".igc")+":/content",{method:"PUT",headers:{"Content-Type":"application/octet-stream"},body:raw});
+async function odPutIgc(id,raw,dir){
+  dir=dir||"igc";const put=()=>odFetch(odP(dir+"/"+id+".igc")+":/content",{method:"PUT",headers:{"Content-Type":"application/octet-stream"},body:raw});
   let r=await put();
   if(r.status===404||r.status===400){
-    const c=await odFetch(OD_ROOT+"/children",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"igc",folder:{},"@microsoft.graph.conflictBehavior":"fail"})});
+    const c=await odFetch(OD_ROOT+"/children",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:dir,folder:{},"@microsoft.graph.conflictBehavior":"fail"})});
     if(c.ok||c.status===409)r=await put();
   }
   if(!r.ok)throw odErr(r);
 }
-async function odGetIgc(id){const r=await odFetch(odP("igc/"+id+".igc")+":/content");if(!r.ok)throw odErr(r);return r.text()}
+async function odGetIgc(id,dir){const r=await odFetch(odP((dir||"igc")+"/"+id+".igc")+":/content");if(!r.ok)throw odErr(r);return r.text()}
 async function odPool(list,n,fn){let i=0;const w=async()=>{while(i<list.length){const x=list[i++];await fn(x)}};await Promise.all(Array.from({length:Math.min(n,list.length)},w))}
 const odCanon=v=>{if(Array.isArray(v))return"["+v.map(odCanon).join(",")+"]";if(v&&typeof v==="object")return"{"+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+":"+odCanon(v[k])).join(",")+"}";const j=JSON.stringify(v);return j===undefined?"null":j};
 const odH=o=>odHash(odCanon({...o,t:0}));
@@ -6041,7 +6088,14 @@ async function odAddFlight(f,raw,meta){
 }
 const odPrefs=()=>{const q={};for(const k of["pilot","club","title"])if(typeof prefs[k]==="string"&&prefs[k])q[k]=prefs[k];return q};
 /* Eine Runde: Stand von OneDrive holen, mit dem lokalen Stand zusammenführen (pro Eintrag gewinnt das Neuere), Ergebnis zurückschreiben. */
-function odBuild(tomb,rf,rman){
+function odFgMeta(f){const m=odMeta(f);for(const k of["fpilot","added"])if(f[k]!==undefined&&f[k]!==""&&f[k]!==null)m[k]=f[k];return m}
+function odFgApply(l,meta){
+  for(const k of META){if(OD_SKIP.has(k))continue;if(k in meta)l[k]=meta[k];else delete l[k]}
+  for(const k of["fpilot","added"])if(k in meta)l[k]=meta[k];
+  l.site=l.site??"";l.notes=l.notes??"";if(!l.upd)l.upd=meta.upd||Date.now();dbPut(l);
+}
+function odFgRemove(f){const i=foreignFl.indexOf(f);if(i>=0)foreignFl.splice(i,1);fgGoneAdd(f.id);try{db&&db.transaction("f","readwrite").objectStore("f").delete(f.id)}catch(e){}fgFileDel(f.id)}
+function odBuild(tomb,rf,rman,rfg){
   const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
   const out={v:1,app:"flugbuch",t:Date.now(),flights:{},manual:[],sites:sites.slice().sort(byId),gear:gear.slice().sort(byId),trips:trips.slice().sort(byId),prefs:odPrefs(),tomb};
   const have=new Set(),dead=(k,u)=>(tomb[k]||0)>0&&tomb[k]>u;
@@ -6049,6 +6103,9 @@ function odBuild(tomb,rf,rman){
   for(const id in rf)if(!have.has(id)&&!dead("f:"+id,rf[id]&&rf[id].upd||0))out.flights[id]=rf[id];
   for(const m of rman.values())if(!have.has(m.id)&&!dead("f:"+m.id,m.upd||0))out.manual.push(m);
   out.manual.sort(byId);
+  out.foreign={};const hf=new Set();
+  for(const f of foreignFl){if(!f.raw)continue;hf.add(f.id);out.foreign[f.id]=odFgMeta(f)}
+  for(const id in (rfg||{}))if(!hf.has(id)&&!dead("x:"+id,rfg[id]&&rfg[id].upd||0))out.foreign[id]=rfg[id];
   return out;
 }
 let odRootOk=false;
@@ -6058,7 +6115,7 @@ async function odRound(st){
   const m0=await odFetch(odP("flugbuch-daten.json"));let rmeta=null;
   if(m0.status===200)rmeta=await m0.json();else if(m0.status!==404)throw odErr(m0);
   /* Schnellweg: In OneDrive hat sich seit dem letzten Abgleich nichts geändert und hier auch nicht */
-  if(rmeta&&last0.etag&&rmeta.eTag===last0.etag&&odH(odBuild({...(odLS("fb_tomb")||{})},{},new Map()))===last0.h)return{retry:false,added:[],changed:false};
+  if(rmeta&&last0.etag&&rmeta.eTag===last0.etag&&odH(odBuild({...(odLS("fb_tomb")||{})},{},new Map(),{}))===last0.h)return{retry:false,added:[],changed:false};
   const rd=await odRemoteData(rmeta),R=rd.data&&rd.data.app==="flugbuch"?rd.data:null;
   const rIgc=await odListIgc();
   odApplying=true;let changed=false;const added=[];
@@ -6109,6 +6166,31 @@ async function odRound(st){
         n++;odMsg(odL("Lade Flüge von OneDrive … ","Loading flights from OneDrive … ")+n+"/"+need.length);
       });
     }
+    /* Fremde Flüge (eigener Unterordner «fremde») */
+    const rfg=(R&&R.foreign&&typeof R.foreign==="object")?R.foreign:{},rFg=await odListIgc("fremde"),gone=fgGone();
+    for(const f of foreignFl.slice()){const r=rfg[f.id];if(dead("x:"+f.id,Math.max(f.upd||0,(r&&r.upd)||0))){odFgRemove(f);st.del++;changed=true}}
+    const fneed=[];
+    for(const id of new Set([...Object.keys(rfg),...rFg])){
+      if(!id.startsWith("fg_"))continue;
+      const meta=rfg[id]||null,ru=(meta&&meta.upd)||0,l=foreignFl.find(x=>x.id===id),t=tomb["x:"+id]||0;
+      if(l){if(t>0&&t>Math.max(l.upd||0,ru))continue;if(meta&&ru>(l.upd||0)){odFgApply(l,meta);st.upd++;changed=true}}
+      else{if(t>0&&t>=ru)continue;if(gone.has(id))continue;if(rFg.has(id))fneed.push({id,meta})}
+    }
+    if(fneed.length){
+      let n=0;
+      await odPool(fneed,3,async x=>{
+        try{const raw=await odGetIgc(x.id,"fremde"),f=parseIGC(raw);
+          if(!f){st.bad++}else{f.id=x.id;f.foreign=true;f.raw=raw;f.name=x.id+".igc";f.site=f.site??"";f.notes=f.notes??"";Object.assign(f,x.meta||{});f.added=f.added||Date.now();applyIgc(f);foreignFl.push(f);dbPut(f);st.dl++;changed=true}}
+        catch(e){if(e&&e.code==="relogin")throw e;st.bad++}
+        n++;odMsg(odL("Lade Fremde Flüge von OneDrive … ","Loading foreign flights from OneDrive … ")+n+"/"+fneed.length);
+      });
+      foreignFl.sort(fgSort);
+    }
+    const fup=foreignFl.filter(f=>f.foreign&&f.raw&&!rFg.has(f.id));
+    if(fup.length){
+      let n=0;
+      await odPool(fup,3,async f=>{await odPutIgc(f.id,f.raw,"fremde");st.ul++;rFg.add(f.id);n++;odMsg(odL("Lade Fremde Flüge nach OneDrive hoch … ","Uploading foreign flights to OneDrive … ")+n+"/"+fup.length)});
+    }
     /* Flüge, die noch nicht in OneDrive liegen, hochladen */
     const up=odMain().filter(f=>!f.foreign&&!f.manual&&!rIgc.has(f.id));
     if(up.length){
@@ -6120,7 +6202,7 @@ async function odRound(st){
       });
     }
     /* Zusammengeführten Stand schreiben */
-    const out=odBuild(tomb,rf,rman);
+    const out=odBuild(tomb,rf,rman,rfg);
     const h=odH(out),last=odLS("fb_od_hash")||{};
     if(R&&odH(R)===h){odLS("fb_od_hash",{etag:rd.etag,h})}
     else if(!(rd.etag&&last.etag===rd.etag&&last.h===h)){
