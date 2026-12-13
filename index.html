@@ -523,6 +523,59 @@ header{margin:0}
 .twoc dl:not(.wxd) dd{font-size:.92rem;line-height:1.25}
 .mapwrap,.wrap .mapfull:not(.mfs){margin-top:0}
 }
+
+/* Handy (Hochformat im Fokus): Dashboard unten, Flugliste als Karten, Statistik, Daten/Info */
+@media(max-width:560px),(max-height:520px) and (orientation:landscape) and (pointer:coarse){
+.mapfull:not(.mfs) .tg{opacity:1!important}
+#msg:not(:empty){background:transparent;border:0;padding:3px 12px;font-size:.68rem;line-height:1.25}
+.twoc dl:not(.wxd){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.twoc dl:not(.wxd)>div{padding:5px 10px}
+.twoc dl:not(.wxd)>div:nth-child(odd){border-right:0}
+.twoc dl:not(.wxd)>div:not(:nth-child(3n)){border-right:.5px solid var(--line)}
+.twoc dl:not(.wxd) dt{font-size:.62rem;line-height:1.2}
+.twoc dl:not(.wxd) dd{font-size:.9rem;line-height:1.2}
+summary.wxsum{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 12px;margin:0 -12px}
+summary.wxsum::-webkit-details-marker{display:none}
+summary.wxsum::before{content:none!important}
+details.wxbox[open]>.wxsum,.allmapbox>.wxsum{margin-bottom:0}
+summary.wxsum::after{content:"\25BE";color:var(--muted);font-size:.9rem;transition:transform .15s}
+details[open]>summary.wxsum::after{transform:rotate(180deg)}
+summary.wxsum h3{margin:0;font-size:.95rem;font-weight:600}
+.wxbox{border:0;border-radius:0}
+.gtiles{grid-template-columns:1fr 1fr;gap:8px}
+.gtile{flex-direction:row!important;text-align:left!important;justify-content:flex-start;padding:8px 10px!important;gap:8px!important}
+.gtile .tx{align-items:flex-start!important;text-align:left;font-size:.74rem}
+.gtile b{font-size:1.3rem}.gtile .gico{width:30px!important;height:30px!important}
+.msel{flex-wrap:wrap;gap:4px 8px}.msel input[type=range]{width:auto;flex:1 1 90px;min-width:70px}
+.maptb{gap:6px 12px}
+.bsort{display:flex;align-items:center;gap:8px;margin:6px 0 4px;font-size:.8rem}.bsort select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.bsort .btn{padding:5px 10px}.bsall{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tw{overflow:visible;margin:0 -12px}
+table.bt,table.bt tbody{display:block;width:100%}
+table.bt thead{display:none}
+table.bt tr{display:grid;grid-template-columns:30px 30px 1fr 1fr 1fr 34px;column-gap:6px;row-gap:2px;align-items:center;padding:9px 12px;border-top:.5px solid var(--line)}
+table.bt td{display:block!important;padding:0!important;border:0!important;min-width:0;width:auto!important;height:auto!important;text-align:left!important;white-space:normal;line-height:1.3;overflow:visible}
+table.bt td:nth-child(1){grid-column:1;grid-row:1}
+table.bt td:nth-child(3){grid-column:2;grid-row:1}
+table.bt td:nth-child(4){grid-column:3/6;grid-row:1;font-weight:600;font-size:.95rem}
+table.bt td:nth-child(2){grid-column:6;grid-row:1;text-align:right!important}
+table.bt td:nth-child(5){grid-column:3/5;grid-row:2;font-size:.9rem}
+table.bt td:nth-child(6){grid-column:5/7;grid-row:2;text-align:right!important}
+table.bt td:nth-child(7){grid-column:3/7;grid-row:3;color:var(--muted);font-size:.78rem}
+table.bt td:nth-child(8){grid-column:3;grid-row:4}
+table.bt td:nth-child(9){grid-column:4;grid-row:4}
+table.bt td:nth-child(10){grid-column:5;grid-row:4}
+table.bt td:nth-child(11){grid-column:6;grid-row:4;text-align:right!important}
+table.bt td:nth-child(n+8):nth-child(-n+10){font-size:.84rem;font-weight:600;white-space:nowrap}
+table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nth-child(10)::before{display:block;font-size:.6rem;font-weight:400;color:var(--muted);letter-spacing:.03em}
+table.bt td:nth-child(8)::before{content:"Flugzeit"}table.bt td:nth-child(9)::before{content:"Strecke"}table.bt td:nth-child(10)::before{content:"XContest"}
+table.st{font-size:.78rem}table.st th,table.st td{padding:6px 4px}
+.tw{overflow-x:visible}
+#stats .tiles,#stats .tiles.rec{grid-template-columns:1fr 1fr;gap:8px}
+.tile{padding:7px 10px 8px}.tile .tk{font-size:.7rem}.tile .tv{font-size:1.2rem}.tile .ts{font-size:.68rem}
+.tile.big{padding:10px 12px}.tile.big .tv{font-size:1.4rem}
+.insec{margin-left:-12px;margin-right:-12px;border-radius:0;border-left:0;border-right:0}
+.sthead{margin-bottom:8px}
+}
 </style>
 </head>
 <body>
@@ -2125,7 +2178,7 @@ function renderDetail(){
       return f.tb.map(([a,b,lvl])=>{const i0=Math.round(a*(N-1)),i1=Math.max(i0+1,Math.round(b*(N-1))),st=Math.max(1,Math.ceil((i1-i0+1)/120)),pts=[];for(let i=i0;i<=Math.min(i1,N-1);i+=st)pts.push([tr[i][0],tr[i][1]]);const l=tr[Math.min(i1,N-1)];pts.push([l[0],l[1]]);return{pts,lvl}});
     };
     const budMap=()=>budVis(f).map(b=>({col:b.col,pt:b.pt,k0:budWin(f,b).k0,k1:budWin(f,b).k1}));
-    const draw=()=>{landLabel=f.landG||"";const q=el("div"),D0=isDash();MAPBASE_OV=D0?"esri":null;try{q.innerHTML=mapSvg(f.pt,D0?null:(showXc?f.xc:null),D0?null:(showTh&&hasTh?{seg:tsg,gain:f.thermal}:null),D0?{z:1,vx:W/2,vy:H/2}:view,full,D0?[]:exList(),D0?null:tbList(),D0?[]:budMap())}finally{MAPBASE_OV=null}return q.firstChild};
+    const draw=()=>{landLabel=f.landG||"";const q=el("div"),D0=isDash();MAPBASE_OV=D0?"esri":null;try{q.innerHTML=mapSvg(f.pt,D0?null:(showXc?f.xc:null),D0?null:(showTh&&hasTh?{seg:tsg,gain:f.thermal}:null),D0?{z:.86,vx:W/2,vy:H/2}:view,full,D0?[]:exList(),D0?null:tbList(),D0?[]:budMap())}finally{MAPBASE_OV=null}return q.firstChild};
     let svg=draw(),raf=0;
     const qAt=fr=>{const N=mapLast.N,PP=mapLast.PP;if(!N)return null;const fi=Math.max(0,Math.min(N-1,fr*(N-1))),i0=Math.floor(fi),i1=Math.min(N-1,i0+1),u=fi-i0,a=PP[i0],b=PP[i1];return a&&b?[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]:a||null};
     const info=()=>{st.textContent="Zoom ×"+dec(view.z,view.z<10?1:0)+" · "+mapStat.n+" Punkte dargestellt"+(rawT?" (volle Auflösung aus der Original-IGC)":full?" (gespeicherte Detailspur, bis 1500 Punkte)":" (gespeicherte Spur)")+(LANDFAIL.has(f.id)&&!f.landG?" · Landeort nicht abrufbar (Internet nötig)":"")};
@@ -2862,7 +2915,13 @@ function renderBook(){
       tr.onclick=go;tr.onkeydown=e=>{if(e.target!==tr)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
       tb.append(tr);
     });
-    t.append(tb);w.append(t);body.append(w);upd();
+    t.append(tb);w.append(t);
+    if(typeof mobQ!=="undefined"&&mobQ.matches){const bsr=el("div","bsort"),sl=el("select"),sa=el("button","btn"),ck=el("label","bsall"),cb=el("input");
+      BK.forEach(([h],i)=>{if(i>=2){const o=el("option","",h);o.value=i;sl.append(o)}});sl.value=bs.c>=2?bs.c:2;sl.setAttribute("aria-label","Sortieren nach");
+      sl.onchange=()=>{const i=+sl.value;bs.c=i;bs.d=(BK[i][1]||i===2)?-1:1;paint()};
+      sa.type="button";sa.textContent=bs.d>0?"▲":"▼";sa.title="Reihenfolge umkehren";sa.setAttribute("aria-label","Reihenfolge umkehren");sa.onclick=()=>{bs.d=-bs.d;paint()};
+      cb.type="checkbox";cb.checked=ha.checked;cb.onchange=()=>{ha.checked=cb.checked;ha.onchange()};ck.append(cb," Alle");bsr.append(ck,sl,sa);body.append(bsr)}
+    body.append(w);upd();
   };
   paint();
 }
