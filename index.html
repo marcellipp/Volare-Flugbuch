@@ -463,7 +463,7 @@ details.msec>.mbody{padding:0 12px 12px}
 .mapfull:not(.mfs) .mapR,.mapfull:not(.mfs) .mapprof,.mapfull:not(.mfs) .zst{display:none!important}
 .mapfull:not(.mfs) .zbtns,.mapfull:not(.mfs) .mpill,.mapfull:not(.mfs) .v3vs,.mapfull:not(.mfs) .v3fs,.mapfull:not(.mfs) .cockpit{display:none!important}
 .mapfull:not(.mfs) .mapwrap,.mapfull:not(.mfs) .v3stage{cursor:pointer}
-.mapfull:not(.mfs) .v3st{display:none!important}
+.mapfull:not(.mfs) .v3st,.mapfull:not(.mfs) .sbx,.mapfull:not(.mfs) .nbx{display:none!important}
 .maptop{display:none}
 .mfsx{display:none}
 body.mfsb{overflow:hidden}
@@ -1573,11 +1573,11 @@ const fcol=i=>"hsl("+Math.round((i*137.508)%360)+","+(i%2?72:84)+"%,"+(i%3===1?3
 function tileLayer(base,bounds,px,py,W,H,Z,sc,k){
   const b=BASES[base];if(!b)return"";
   const [la1,lo1,la2,lo2]=bounds,laN=Math.max(la1,la2),laS=Math.min(la1,la2),loW=Math.min(lo1,lo2),loE=Math.max(lo1,lo2);
-  let z=Math.round(Math.log2(360*k*sc*Z/180));z=Math.max(5,Math.min(b.mz||18,z));
+  let z=Math.round(Math.log2(360*k*sc*Z/180));z=Math.max(5,Math.min(b.mz||18,z+1));
   const tx=(lo,z)=>Math.floor((lo+180)/360*2**z),ty=(la,z)=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
   const lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI,lon=(x,z)=>x/2**z*360-180;
   let x0,x1,y0,y1;
-  for(;;){x0=tx(loW,z);x1=tx(loE,z);y0=ty(laN,z);y1=ty(laS,z);if((x1-x0+1)*(y1-y0+1)<=(MAPPAD?100:60)||z<=5)break;z--}
+  for(;;){x0=tx(loW,z);x1=tx(loE,z);y0=ty(laN,z);y1=ty(laS,z);if((x1-x0+1)*(y1-y0+1)<=(MAPPAD?160:110)||z<=5)break;z--}
   let o="";const n=2**z;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
     if(x<0||y<0||x>=n||y>=n)continue;
@@ -1590,8 +1590,10 @@ function tileWatch(root,onBad){
   const im=root.querySelectorAll("image.tl");if(!im.length)return;let bad=0,ok=0;
   im.forEach(i=>{i.addEventListener("error",()=>{bad++;if(bad>=3&&!ok)onBad()});i.addEventListener("load",()=>ok++)});
 }
-let MAPPAD=0;
+let MAPPAD=0,MAPBASE_OV=null;
+const isDash=()=>typeof mobQ!=="undefined"&&mobQ.matches&&!mfsWant;
 function mapSvg(pt,xc,th,view,full,ex,tb,bud){
+  const MB=MAPBASE_OV||mapBase;
   const bp=bud&&bud.length?pt.concat(...bud.map(b=>b.pt)):pt;
   const W=VWV,H=MAPH(),p=10,la0=bp.reduce((s,q)=>s+q[0],0)/bp.length,k=Math.cos(la0*R);
   const X=q=>q[1]*k,Y=q=>-q[0],xs=bp.map(X),ys=bp.map(Y),x0=Math.min(...xs),y0=Math.min(...ys);
@@ -1601,9 +1603,9 @@ function mapSvg(pt,xc,th,view,full,ex,tb,bud){
   const px=q=>+((ox+(X(q)-x0)*sc-view.vx)*Z+W/2).toFixed(1),py=q=>+((oy+(Y(q)-y0)*sc-view.vy)*Z+H/2).toFixed(1);
   const PD=MAPPAD,pp=(100*PD/W).toFixed(3)+"%";
   let s=`<svg class="map${bud&&bud.length?" hb":""}" viewBox="${-PD} ${-PD} ${W+2*PD} ${H+2*PD}"${PD?` style="width:${(100*(W+2*PD)/W).toFixed(3)}%;margin:-${pp} 0 -${pp} -${pp}"`:""} role="img" aria-label="Flugweg von oben, Norden oben">`;
-  if(mapBase!=="none"&&BASES[mapBase]){
+  if(MB!=="none"&&BASES[MB]){
     const inv=(sx,sy)=>[-(((sy-H/2)/Z+view.vy-oy)/sc+y0),(((sx-W/2)/Z+view.vx-ox)/sc+x0)/k],a=inv(-PD,-PD),b=inv(W+PD,H+PD);
-    s+=tileLayer(mapBase,[a[0],a[1],b[0],b[1]],px,py,W,H,Z,sc,k);
+    s+=tileLayer(MB,[a[0],a[1],b[0],b[1]],px,py,W,H,Z,sc,k);
   }
   s+=xcOverlay(xc,px,py);
   /* Detailgrad: nur sichtbarer Bereich, Punkte enger als ca. 1,5 Pixel werden zusammengefasst; mit Original-IGC volle Auflösung */
@@ -2104,7 +2106,7 @@ function renderDetail(){
       return f.tb.map(([a,b,lvl])=>{const i0=Math.round(a*(N-1)),i1=Math.max(i0+1,Math.round(b*(N-1))),st=Math.max(1,Math.ceil((i1-i0+1)/120)),pts=[];for(let i=i0;i<=Math.min(i1,N-1);i+=st)pts.push([tr[i][0],tr[i][1]]);const l=tr[Math.min(i1,N-1)];pts.push([l[0],l[1]]);return{pts,lvl}});
     };
     const budMap=()=>budVis(f).map(b=>({col:b.col,pt:b.pt,k0:budWin(f,b).k0,k1:budWin(f,b).k1}));
-    const draw=()=>{landLabel=f.landG||"";const q=el("div");q.innerHTML=mapSvg(f.pt,showXc?f.xc:null,showTh&&hasTh?{seg:tsg,gain:f.thermal}:null,view,full,exList(),tbList(),budMap());return q.firstChild};
+    const draw=()=>{landLabel=f.landG||"";const q=el("div"),D0=isDash();MAPBASE_OV=D0?"esri":null;try{q.innerHTML=mapSvg(f.pt,D0?null:(showXc?f.xc:null),D0?null:(showTh&&hasTh?{seg:tsg,gain:f.thermal}:null),D0?{z:1,vx:W/2,vy:H/2}:view,full,D0?[]:exList(),D0?null:tbList(),D0?[]:budMap())}finally{MAPBASE_OV=null}return q.firstChild};
     let svg=draw(),raf=0;
     const qAt=fr=>{const N=mapLast.N,PP=mapLast.PP;if(!N)return null;const fi=Math.max(0,Math.min(N-1,fr*(N-1))),i0=Math.floor(fi),i1=Math.min(N-1,i0+1),u=fi-i0,a=PP[i0],b=PP[i1];return a&&b?[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]:a||null};
     const info=()=>{st.textContent="Zoom ×"+dec(view.z,view.z<10?1:0)+" · "+mapStat.n+" Punkte dargestellt"+(rawT?" (volle Auflösung aus der Original-IGC)":full?" (gespeicherte Detailspur, bis 1500 Punkte)":" (gespeicherte Spur)")+(LANDFAIL.has(f.id)&&!f.landG?" · Landeort nicht abrufbar (Internet nötig)":"")};
@@ -2112,6 +2114,7 @@ function renderDetail(){
     const update=()=>{if(cam.x||cam.y){view.vx+=cam.x/view.z;view.vy+=cam.y/view.z;cam.x=cam.y=0;cam.rec=false;clamp()}const n=draw();svg.replaceWith(n);svg=n;wrap.classList.toggle("zoomed",view.z>1);info();watchT();mmark();pmark()};
     const watchT=()=>{if(mapBase==="none")tm.hidden=true;tileWatch(svg,()=>{tm.textContent="Die Hintergrundkarte konnte nicht geladen werden. In der Online-Ansicht werden fremde Kartenserver blockiert; in der lokalen Datei funktioniert sie.";tm.hidden=false})};
     let show3=false;try{show3=localStorage.getItem("fb_v3")==="1"}catch(e){}
+    if(isDash())show3=false;
     let m3=null,m3k="";
     const marks3=()=>{const k=[showXc,showTh&&hasTh,showTb,showEx.v,showEx.c,showEx.s,showEx.h,full&&full.length].join();if(k!==m3k){m3k=k;m3={xc:showXc?f.xc:null,th:showTh&&hasTh?{seg:tsg,gain:f.thermal}:null,ex:exList(),tb:tbList()}}return m3};
     let hideFut=false;try{hideFut=localStorage.getItem("fb_pfut")==="1"}catch(e){}
@@ -2171,7 +2174,7 @@ function renderDetail(){
     });
     wrap.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")ps._clear()});
     {const md=el("div","v3modes"),bm=el("button","","Karte"),b3=el("button","","3D");bm.type=b3.type="button";
-      const setM=v=>{show3=v;try{localStorage.setItem("fb_v3",v?"1":"0")}catch(e){}wrap.hidden=v;(v?v3.stage:wrap).append(mpill);tm.style.display=v?"none":"";v3.el.hidden=!v;v3.side.hidden=!v;if(mR._g3)mR._g3.hidden=!v;if(mR._fit)setTimeout(mR._fit,0);bm.classList.toggle("on",!v);b3.classList.toggle("on",v);bm.setAttribute("aria-pressed",!v);b3.setAttribute("aria-pressed",v);if(ps._spdRef)ps._spdRef();if(v){v3.show();v3.draw()}};
+      const setM=v=>{show3=v;try{if(!isDash())localStorage.setItem("fb_v3",v?"1":"0")}catch(e){}wrap.hidden=v;(v?v3.stage:wrap).append(mpill);tm.style.display=v?"none":"";v3.el.hidden=!v;v3.side.hidden=!v;if(mR._g3)mR._g3.hidden=!v;if(mR._fit)setTimeout(mR._fit,0);bm.classList.toggle("on",!v);b3.classList.toggle("on",v);bm.setAttribute("aria-pressed",!v);b3.setAttribute("aria-pressed",v);if(ps._spdRef)ps._spdRef();if(v){v3.show();v3.draw()}};
       bm.onclick=()=>setM(false);b3.onclick=()=>setM(true);
       md.append(bm,b3);const mrow=el("div","mrow"),ob=el("button","ghost sm","Optionen"),topw=el("div","maptop");MAP._mrow=mrow;MAP._ob=ob;MAP._top=topw;D.insertBefore(topw,MAP);ob.type="button";let optOn=true;try{optOn=localStorage.getItem("fb_optp")!=="0"}catch(e){}
       const optSet=()=>{mR.hidden=!optOn;MAP.classList.toggle("noR",!optOn);ob.setAttribute("aria-pressed",optOn);ob.classList.toggle("on",optOn);if(mR._fit)setTimeout(mR._fit,0)};ob.title="Optionen neben der Karte ein- oder ausblenden";
@@ -2179,7 +2182,7 @@ function renderDetail(){
       const cli=el("p","sub"),en2=prefs.lang==="en";cli.innerHTML='<span class="clg"></span> '+(en2?"Track colour scale (average climb, smoothed over about 8 s): dark blue = strongest sink (−5 m/s), green = 0 m/s, yellow, orange and red = climb, violet = strongest climb (+5 m/s). During playback the part not yet flown is grey.":"Farbskala des Tracks (durchschnittliches Steigen, über etwa 8 s geglättet): Dunkelblau = stärkstes Sinken (−5 m/s), Grün = 0 m/s, Gelb, Orange und Rot = Steigen, Violett = stärkstes Steigen (+5 m/s). Beim Abspielen ist der noch nicht geflogene Teil grau.");
       if(mapBase!=="none"&&BASES[mapBase]){cli.append(document.createElement("br"),document.createElement("br"));const bb=document.createElement("b");bb.textContent=en2?"Map source: ":"Kartenquelle: ";cli.append(bb,document.createTextNode(BASES[mapBase].a))}
       {const h3=v3.el.querySelector(":scope>p.hint");if(h3&&h3.firstChild){cli.append(document.createElement("br"),document.createElement("br"));const bb=document.createElement("b");bb.textContent=en2?"3D view controls: ":"Bedienung 3D-Ansicht: ";cli.append(bb,h3.firstChild);h3.remove()}}
-      SNAPV=()=>({id:f.id,view:{...view},st3:{...v3.st},W});{const kv=KEEPV;KEEPV=null;if(kv&&kv.id===f.id){Object.assign(view,kv.view);if(kv.W&&kv.W!==W)view.vx+=(W-kv.W)/2;Object.assign(v3.st,kv.st3);v3.sync();update()}}
+      SNAPV=()=>({id:f.id,view:{...view},st3:{...v3.st},W});{const kv=KEEPV;KEEPV=null;if(kv&&kv.id===f.id&&!isDash()){Object.assign(view,kv.view);if(kv.W&&kv.W!==W)view.vx+=(W-kv.W)/2;Object.assign(v3.st,kv.st3);v3.sync();update()}}
       const mpill=baseSel(true);{cli.hidden=true;cli.dataset.noinfo="1";const ib=el("button","infob","i");ib.type="button";ib.title="Info";ib.setAttribute("aria-label","Info anzeigen");ib.style.margin="0";ib.onclick=e=>{e.preventDefault();e.stopPropagation();const w=el("div"),q=el("p","infotxt");q.style.cssText="line-height:1.5;font-size:.95rem";q.innerHTML=cli.innerHTML;w.append(q);dlg("Info",w,[{t:"Schliessen",cls:"yes"}])};mpill.prepend(ib)}ob.style.marginLeft="auto";mrow.append(md,v3.side,ob,cli);topw.append(mrow);mL.append(wrap,v3.el,tm,ML);(show3?v3.stage:wrap).append(mpill);two.classList.add("solo");ML.classList.add("mapprof");
       const fitR=()=>{if(window.innerWidth<=820||mR.hidden){mR.style.maxHeight="";mR.style.overflowY="";mR.style.marginTop="";return}const mp=(show3?v3.el:wrap).getBoundingClientRect(),lt=mL.getBoundingClientRect();if(mp.height<=0)return;mR.style.marginTop=Math.max(0,Math.round(mp.top-lt.top))+"px";const a=mR.getBoundingClientRect();mR.style.maxHeight=Math.max(160,Math.round(mp.bottom-a.top))+"px";mR.style.overflowY="auto"};
       try{new ResizeObserver(fitR).observe(mL)}catch(e){}window.addEventListener("resize",fitR);fitR.run=fitR;mR._fit=fitR;
