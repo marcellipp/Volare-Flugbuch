@@ -504,6 +504,25 @@ body.mfsb{overflow:hidden}
 .mfs .mrow{padding:5px 10px}
 .mfs .player{padding:4px 10px;flex-wrap:nowrap;gap:6px}
 }
+
+/* Handy: OneDrive-Info als schmale weisse Zeile, Flugauswahl ohne Pfeile, kompakte Fluginfos */
+@media(max-width:560px),(max-height:520px) and (orientation:landscape) and (pointer:coarse){
+header{margin:0}
+#msg:not(:empty){display:block;flex-basis:calc(100% + 24px);margin:0 -12px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);font-size:.72rem;line-height:1.3}
+#msg:not(:empty)::before{content:"\24D8";margin-right:6px;color:var(--accent);font-size:.8rem}
+.fnav .fb{display:none}
+.fnav .fsel{padding:5px 12px}
+.fnav .fsel .ft>b{font-size:1.02rem}
+.fnav .fxk strong{font-size:1.08rem}
+.fnav .fsel .ft>span{font-size:.68rem;line-height:1.2}
+.fnav .fxs{font-size:.64rem;padding-top:1px;line-height:1.2}
+.fnav .fc{font-size:.64rem}
+.fnav .fvb{padding:0 12px}
+.twoc dl:not(.wxd)>div{padding:4px 12px}
+.twoc dl:not(.wxd) dt{font-size:.64rem;line-height:1.2}
+.twoc dl:not(.wxd) dd{font-size:.92rem;line-height:1.25}
+.mapwrap,.wrap .mapfull:not(.mfs){margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -2122,7 +2141,6 @@ function renderDetail(){
     mmark=()=>{
       if(show3)v3.draw();
       svg.querySelectorAll(".hvm,.hvmt,.hvtr,.hvb,.hvbt").forEach(e=>e.remove());
-      if(isDash())return;
       {const bc=hideFut&&ps._playing&&hf!=null;if(bc||svg._bcut){const T=f.ts+(hf==null?0:(ps._u!=null?ps._u:hf))*f.dur*1000,L=budVis(f);svg.querySelectorAll("path.bud").forEach(e=>{const b=L[+e.dataset.bi];if(!b)return;const n=b.pt.length,W=budWin(f,b);let kc=n-1;if(bc){const x=(T-b.ts)/(b.dur*1000);kc=x<0?-1:Math.min(n-1,Math.floor(x*(n-1)))}
         const a0=e.dataset.bs==="a"?0:W.k0,a1=e.dataset.bs==="a"?kc:Math.min(W.k1,kc),pts=[];for(let k=a0;k<=a1;k++)pts.push(mapLast.px(b.pt[k])+","+mapLast.py(b.pt[k]));e.setAttribute("d",pts.length>1?"M"+pts.join(" L"):"")});svg._bcut=bc}}
       {const on=ps._hold!=null,N=mapLast.N;
@@ -2135,7 +2153,7 @@ function renderDetail(){
           while(k>0&&+Ls[k-1].dataset.i>ci){k--;Ls[k].style.stroke="#9aa0a6"}
           svg._ck=k}}
       {const fc=hideFut&&ps._playing&&hf!=null&&mapLast.N>0;if(fc||svg._cut){const lim=fc?Math.round(hf*(mapLast.N-1)):1e9;svg.querySelectorAll("line.sg,line.sgh").forEach(e=>{e.style.display=+e.dataset.i>lim?"none":""});svg._cut=fc}}
-      if(hf==null||!mapLast.N)return;
+      if(hf==null||!mapLast.N||isDash())return;
       const i=Math.round(hf*(mapLast.N-1)),q=qAt(hf);if(!q)return;
       if(false&&ps._hold!=null&&i>0){const st=Math.max(1,Math.ceil(i/400)),pts=[];for(let k=0;k<=i;k+=st)pts.push(mapLast.PP[k][0].toFixed(1)+","+mapLast.PP[k][1].toFixed(1));pts.push(q[0].toFixed(1)+","+q[1].toFixed(1));const tr=mkS("path","hvtr");tr.setAttribute("d","M"+pts.join(" L"));svg.append(tr)}
       const c=mkS("circle","hvm");c.setAttribute("cx",q[0]);c.setAttribute("cy",q[1]);c.setAttribute("r","7");
