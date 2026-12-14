@@ -1632,7 +1632,8 @@ function profile(f){
   const x=i=>pl+(W-pl-pr)*i/(n-1),y=h=>pt+(H-pt-pb)*(1-(h-lo)/rg);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${sp?"Geschwindigkeitsverlauf":bo?"Höhenprofil und Geschwindigkeit":PS.ag?"Höhe über Grund":"Höhenprofil"} des Fluges">`;
   s+=`<line class="axis" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/><line class="axis" x1="${pl}" x2="${W-pr}" y1="${pt}" y2="${pt}"/>`;
-  s+=`<text x="${pl-6}" y="${pt+4}" text-anchor="end">${Math.round(lo+rg)}${un}</text><text x="${pl-6}" y="${H-pb}" text-anchor="end">${Math.round(lo)}${un}</text>`;
+  const HG=typeof mobQ!=="undefined"&&mobQ.matches?' class="hgt"':"";
+  s+=`<text${HG} x="${pl-6}" y="${pt+4}" text-anchor="end">${Math.round(lo+rg)}${un}</text><text${HG} x="${pl-6}" y="${H-pb}" text-anchor="end">${Math.round(lo)}${un}</text>`;
   {const dm=f.dur/60,st=[5,10,15,20,30,60,120,180].find(k=>dm/k<=7)||240,S6=st*60000,off=-fOffMs(f),T1=f.ts+f.dur*1000;
    for(let t=Math.ceil((f.ts-off)/S6)*S6+off;t<=T1;t+=S6){const xx=pl+(W-pl-pr)*(t-f.ts)/(f.dur*1000);s+=`<line class="axis" x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${H-pb}" y2="${H-pb+4}"/><text x="${xx.toFixed(1)}" y="${H-5}" text-anchor="middle">${fTF(f,t)}</text>`}}
   {const stp=[10,20,25,50,100,200,250,500,1000,2000].find(k=>rg/k<=6)||2000;for(let g=Math.ceil(lo/stp)*stp;g<lo+rg;g+=stp){const yy=y(g);if(yy>H-pb-11||yy<pt+11)continue;s+=`<line class="hgrid" x1="${pl}" x2="${W-pr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text class="hgt" x="${pl-6}" y="${(yy+3.5).toFixed(1)}" text-anchor="end">${g}${un}</text>`}}
@@ -4856,6 +4857,8 @@ function make3D(f,o){
   /* Drehachse: senkrechte Achse durch den Trackpunkt, der dem Cursor am nächsten liegt */
   let rotZ=null;const nearTrk=(sx,sy)=>{rotZ=null;const d=prep();if(!d||!sc||!sc.N)return groundAt(sx,sy);let bi=0,bd=1e18;for(let i=0;i<sc.N;i++){const dx=sc.PS[i*2]-sx,dy=sc.PS[i*2+1]-sy,e=dx*dx+dy*dy;if(e<bd){bd=e;bi=i}}rotZ=d.Z[bi];return[d.X[bi]+0,d.Y[bi]+0]};
   let rotP=null;
+  /* Touch: Drehpunkt = Trackerposition (falls gesetzt), sonst naechster Trackpunkt */
+  const pivT=()=>{rotZ=null;let hf=null;try{hf=o.hf()}catch(_){}const d=prep();if(hf==null||!d||!d.N)return null;const i=Math.round(Math.max(0,Math.min(1,hf))*(d.N-1));rotZ=d.Z[i];return[d.X[i],d.Y[i]]};
   /* Drehen um einen Geländepunkt (Cursor): Blickpunkt kreist mit, der Punkt bleibt im Bild stehen */
   const rotAbout=(P,da)=>{norm();const d=prep();if(!d||!P){st.yaw+=da;return}const cx=d.cx+st.tx,cy=d.cy+st.ty,vx=P[0]-cx,vy=P[1]-cy,c=Math.cos(da),sn=Math.sin(da),nx=vx*c+vy*sn,ny=-vx*sn+vy*c;st.yaw+=da;st.tx=P[0]-nx-d.cx;st.ty=P[1]-ny-d.cy};
   /* nächster Trackpunkt zum Cursor (Bildschirmabstand), samt Höhe: Zoom zielt auf den Track statt auf die Ebene in Bildmitte-Höhe */
@@ -4871,12 +4874,12 @@ function make3D(f,o){
       else if(ptr.size===1){const dx=e.clientX-p0[0],dy=e.clientY-p0[1];if(Math.abs(dx)+Math.abs(dy)>0){
         if(e.shiftKey||e.ctrlKey||(e.buttons&4)){panBy(dx,dy)}
         else if(e.buttons&2){const d=prep();if(d){const K=cam(d,cv.clientWidth,cv.clientHeight),k=K.F/K.D,span=Math.max(300,d.z1-d.base);st.tz=Math.max(-span,Math.min(span,st.tz-dy*2*span/Math.max(200,cv.clientHeight)));zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}}
-        else{if(!rotP){norm();rotP=nearTrk(e.clientX-r.left,e.clientY-r.top)}rotAbout(rotP,dx*.008);if(dy){const d3=prep(),w3=cv.clientWidth,h3=cv.clientHeight,hasP=d3&&rotP&&rotZ!=null,s0=hasP?cam(d3,w3,h3).pr(rotP[0],rotP[1],rotZ):null;st.pitch=Math.max(10*Math.PI/180,Math.min(80*Math.PI/180,st.pitch+dy*.005));if(hasP){const s1=cam(d3,w3,h3).pr(rotP[0],rotP[1],rotZ);st.px+=s0[0]-s1[0];st.py+=s0[1]-s1[1]}pi.value=Math.round(st.pitch*180/Math.PI);pv.show()}}
+        else{if(!rotP){norm();rotP=(e.pointerType!=="mouse"&&pivT())||nearTrk(e.clientX-r.left,e.clientY-r.top)}rotAbout(rotP,dx*.008);if(dy){const d3=prep(),w3=cv.clientWidth,h3=cv.clientHeight,hasP=d3&&rotP&&rotZ!=null,s0=hasP?cam(d3,w3,h3).pr(rotP[0],rotP[1],rotZ):null;st.pitch=Math.max(10*Math.PI/180,Math.min(80*Math.PI/180,st.pitch+dy*.005));if(hasP){const s1=cam(d3,w3,h3).pr(rotP[0],rotP[1],rotZ);st.px+=s0[0]-s1[0];st.py+=s0[1]-s1[1]}pi.value=Math.round(st.pitch*180/Math.PI);pv.show()}}
         later()}}
       const before=ptr.size===2?[...ptr.values()]:null;
       ptr.set(e.pointerId,[e.clientX,e.clientY]);
       if(ptr.size===2){const a=[...ptr.values()],dd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),cx=(a[0][0]+a[1][0])/2-r.left,cy2=(a[0][1]+a[1][1])/2-r.top,ox=(before[0][0]+before[1][0])/2-r.left,oy=(before[0][1]+before[1][1])/2-r.top;
-        panBy(cx-ox,cy2-oy);const an=Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0]),ao=Math.atan2(before[1][1]-before[0][1],before[1][0]-before[0][0]);let da=an-ao;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;if(isFinite(da))rotAbout(nearTrk(cx,cy2),da);if(pd>0&&dd>0)zoomAt(cx,cy2,dd/pd);else later();pd=dd}
+        panBy(cx-ox,cy2-oy);const an=Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0]),ao=Math.atan2(before[1][1]-before[0][1],before[1][0]-before[0][0]);let da=an-ao;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;if(isFinite(da))rotAbout(pivT()||nearTrk(cx,cy2),da);if(pd>0&&dd>0)zoomAt(cx,cy2,dd/pd);else later();pd=dd}
       return;
     }
     if(e.pointerType!=="mouse"||!sc||o.playing()||pilotOk())return;
