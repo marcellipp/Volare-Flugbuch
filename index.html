@@ -602,6 +602,27 @@ input[type=text],input[type=number],input[type=date],input[type=search],select,t
 .mfs .cockpit{transform:scale(.72);transform-origin:left bottom;left:6px}
 .mfs .v3fs,.mfs .mpill{font-size:.74rem}
 }
+
+/* Blatt-Wisch, Trennlinien, kompaktes Flugbuch */
+.swghost{position:absolute;top:0;width:100%;pointer-events:none}
+.swghost .gmap{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:10px -12px}
+.swghost .fnav .fb{display:none}
+@media(max-width:560px),(max-height:520px) and (orientation:landscape) and (pointer:coarse){
+body:not(.mfsb) #detail{touch-action:pan-y}
+.twoc dl:not(.wxd){border-bottom:.5px solid var(--line)}
+.twoc dl:not(.wxd)>div.fill{padding:0;min-height:0}
+.twoc dl:not(.wxd)>div.fill:last-child{border-right:0!important}
+/* Flugbuch kompakter */
+table.bt tr{padding:6px 12px;row-gap:0}
+table.bt td:nth-child(4){font-size:.88rem}
+table.bt td:nth-child(5){font-size:.82rem}
+table.bt td:nth-child(7){font-size:.72rem}
+table.bt td:nth-child(n+8):nth-child(-n+10){font-size:.78rem}
+table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nth-child(10)::before{font-size:.56rem}
+.bsort{margin:2px 0}
+.bsort select,.bsort .btn{padding:4px 8px;font-size:.78rem}
+#book h2,#book .sthead{margin-bottom:4px}
+}
 </style>
 </head>
 <body>
@@ -2037,6 +2058,13 @@ function wxBlock(f,D,onT){
   draw();
   if(auto)run(false);
 }
+function statDl(f){
+  const dl=el("dl");
+  mobOrd([["Flugzeit",fDur(f.dur)],["Höchster Punkt",Math.round(f.max)+" m"],["Starthöhe",Math.round(f.start)+" m"],["Landehöhe",Math.round(f.end)+" m"],["Max. Thermikgewinn",f.thermal!=null?Math.round(f.thermal)+" m":"–"],["Thermik links",(()=>{const c=f.cl,t=c?c[0]+c[1]:0;return t>0?Math.round(c[0]/t*100)+" %":"–"})()],["Thermik rechts",(()=>{const c=f.cl,t=c?c[0]+c[1]:0;return t>0?Math.round(c[1]/t*100)+" %":"–"})()],["Ø Thermikkreis",(()=>{const d=thermDiam(f);return d?Math.round(d)+" m":"–"})()],["Bestes Steigen","+"+dec(f.mc)+" m/s"],["Stärkstes Sinken",dec(f.ms)+" m/s"],["Strecke geflogen",km(dsc(f))],["Ø Geschwindigkeit",Math.round(dsc(f)/f.dur*3.6)+" km/h"],["Max. Geschwindigkeit",f.vmax!=null?Math.round(f.vmax)+" km/h":"–"]])
+    .forEach(([k,v])=>{const d=el("div");d.append(el("dt","",k),el("dd","",v));dl.append(d)});
+  if(typeof mobQ!=="undefined"&&mobQ.matches){const n=dl.children.length;for(let q=(3-n%3)%3;q>0;q--)dl.append(el("div","fill"))}
+  return dl;
+}
 function navTitle(f,b){b.textContent="";const fg=f.country?flag(f.country):null;b.append(el("span","nm",f.site||"Ohne Startplatz"));if(fg){fg.classList.add("flr");b.append(fg)}}
 function updNavTitle(f){const b=document.querySelector("#detail .fnav .ft b");if(b)navTitle(f,b)}
 function navBar(f){
@@ -2389,9 +2417,7 @@ function renderDetail(){
       if(mR._fit)setTimeout(mR._fit,0)}
     mmark();
   }
-  const dl=el("dl");
-  mobOrd([["Flugzeit",fDur(f.dur)],["Höchster Punkt",Math.round(f.max)+" m"],["Starthöhe",Math.round(f.start)+" m"],["Landehöhe",Math.round(f.end)+" m"],["Max. Thermikgewinn",f.thermal!=null?Math.round(f.thermal)+" m":"–"],["Thermik links",(()=>{const c=f.cl,t=c?c[0]+c[1]:0;return t>0?Math.round(c[0]/t*100)+" %":"–"})()],["Thermik rechts",(()=>{const c=f.cl,t=c?c[0]+c[1]:0;return t>0?Math.round(c[1]/t*100)+" %":"–"})()],["Ø Thermikkreis",(()=>{const d=thermDiam(f);return d?Math.round(d)+" m":"–"})()],["Bestes Steigen","+"+dec(f.mc)+" m/s"],["Stärkstes Sinken",dec(f.ms)+" m/s"],["Strecke geflogen",km(dsc(f))],["Ø Geschwindigkeit",Math.round(dsc(f)/f.dur*3.6)+" km/h"],["Max. Geschwindigkeit",f.vmax!=null?Math.round(f.vmax)+" km/h":"–"]])
-    .forEach(([k,v])=>{const d=el("div");d.append(el("dt","",k),el("dd","",v));dl.append(d)});
+  const dl=statDl(f);
   MR.append(dl);
   wxBlock(f,WX,fr=>{if(ps&&ps._show)ps._show(fr)});
   }
@@ -2464,14 +2490,25 @@ function renderDetail(){
 /* Handy: Abschnitte des Dashboards einklappbar */
 const mobQ=window.matchMedia("(max-width:560px),(max-height:520px) and (orientation:landscape) and (pointer:coarse)");
 const msecOpen={};
-(()=>{let x0=0,y0=0,t0=0,ok=false;
+(()=>{let x0=0,y0=0,t0=0,ok=false,lock=0,D=null,G=null,W=0,nb=null,dxl=0,sw=false;
   const bad=t=>t.closest&&t.closest("input,select,textarea,button,summary,a,.fpop,.tw,.msel,.player,.mapprof,.cockpit,[data-noswipe]");
-  document.addEventListener("touchstart",e=>{ok=false;if(e.touches.length!==1||!mobQ.matches||document.body.classList.contains("mfsb"))return;if(typeof view==="undefined"||view!=="dash")return;if(bad(e.target))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();ok=true},{passive:true});
-  document.addEventListener("touchend",e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-    if(Date.now()-t0>800||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.7)return;
-    const b=document.querySelectorAll(".fnav .fb");if(b.length<2)return;const bt=dx>0?b[0]:b[1];if(bt.disabled)return;
-    const D=document.getElementById("detail");if(D){D.style.setProperty("--sx",(dx>0?-28:28)+"px");D.classList.remove("sw");void D.offsetWidth;D.classList.add("sw");setTimeout(()=>D.classList.remove("sw"),320)}
-    bt.click()},{passive:true})})();
+  const clean=()=>{if(G){G.remove();G=null}if(D){D.style.transition="";D.style.transform="";D.style.willChange=""}document.documentElement.style.overflowX="";sw=false;lock=0};
+  document.addEventListener("touchstart",e=>{if(sw)return;ok=false;lock=0;if(e.touches.length!==1||!mobQ.matches||document.body.classList.contains("mfsb"))return;if(typeof view==="undefined"||view!=="dash")return;
+    D=document.getElementById("detail");if(!D||!e.target.closest||!e.target.closest("#detail")||bad(e.target))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();ok=true},{passive:true});
+  document.addEventListener("touchmove",e=>{if(!ok||sw)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(!lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dy)>Math.abs(dx)*.8){ok=false;return}lock=1;
+      W=D.clientWidth;D.style.willChange="transform";D.style.position=D.style.position||"relative";document.documentElement.style.overflowX="hidden"}
+    dxl=dx;const bs=document.querySelectorAll(".fnav .fb"),i=flights.findIndex(x=>x.id===sel),dir=dx>0?-1:1,nf=flights[i+dir];nb=nf?(dx>0?bs[0]:bs[1]):null;
+    if(nf&&(!G||G._id!==nf.id)){if(G)G.remove();G=el("div","twoc swghost");G._id=nf.id;try{G.append(navBar(nf));const mf=D.querySelector(".mapfull"),fr=el("div","gmap");fr.style.height=(mf?mf.offsetHeight:200)+"px";G.append(fr,statDl(nf))}catch(_){}
+      const rf=D.querySelector(".fnav");let bg="",q=D.querySelector(".twoc")||D;while(q&&q!==document.documentElement){const c=getComputedStyle(q).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"&&c!=="transparent"){bg=c;break}q=q.parentElement}
+      G.style.cssText+=";left:"+(dx>0?"-100%":"100%")+";top:"+(rf?Math.round(rf.getBoundingClientRect().top-D.getBoundingClientRect().top):0)+"px;background:"+(bg||"var(--bg)");D.append(G)}
+    if(!nf&&G){G.remove();G=null}
+    const k=nf?1:.25;D.style.transition="none";D.style.transform="translateX("+Math.round(dx*k)+"px)";
+    if(e.cancelable)e.preventDefault()},{passive:false});
+  const fin=e=>{if(!ok||!lock){ok=false;return}ok=false;const dx=dxl,v=Math.abs(dx)/Math.max(1,Date.now()-t0),go=nb&&!nb.disabled&&(Math.abs(dx)>W*.3||(Math.abs(dx)>50&&v>.5));sw=true;
+    D.style.transition="transform .2s ease-out";D.style.transform="translateX("+(go?(dx>0?W:-W):0)+"px)";
+    setTimeout(()=>{const b2=nb;clean();if(go&&b2)b2.click()},210)};
+  document.addEventListener("touchend",fin,{passive:true});document.addEventListener("touchcancel",()=>{if(lock){ok=false;sw=true;if(D){D.style.transition="transform .2s";D.style.transform=""}setTimeout(clean,210)}},{passive:true})})();
 function mobSec(D,f){
   if(!mobQ.matches||f.manual)return;
   const en=prefs.lang==="en";
