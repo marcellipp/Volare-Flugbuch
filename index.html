@@ -594,7 +594,7 @@ input[type=text],input[type=number],input[type=date],input[type=search],select,t
 .mfs .player .pbtn{min-width:34px;height:34px;font-size:.78rem}
 .mfs .mapR,.mfs .optrow,.mfs .v3side{font-size:.78rem}
 .mfs .mapR label,.mfs .optrow label,.mfs .v3side label{font-size:.78rem}
-.mfs .mapprof{padding:0 6px 4px}.mfs .mapprof svg{--ts:7.5px}
+.mfs .mapprof{padding:0 6px 4px}
 .mfs .mapprof .seg button,.mfs .mapprof button{font-size:.72rem;padding:4px 10px}
 .mfs .v3vs{font-size:.62rem;padding:6px 4px}
 .mfs .v3st{position:absolute;left:8px;right:8px;top:50px;bottom:auto;flex-basis:auto;max-width:none;padding:4px 8px;border-radius:8px;background:rgba(250,248,242,.88);font-size:.66rem;line-height:1.3;z-index:3;pointer-events:none}
@@ -2089,7 +2089,7 @@ function vwCalc(){let on=true;try{on=localStorage.getItem("fb_optp")!=="0"}catch
 function fixSvgText(){
   document.querySelectorAll("#detail svg[role=img], #stats svg[role=img], #book svg[role=img]").forEach(e=>{
     const vb=e.viewBox&&e.viewBox.baseVal?e.viewBox.baseVal.width:0,w=e.getBoundingClientRect().width;
-    if(w>0&&vb>0)e.style.setProperty("--ts",(13*vb/w).toFixed(2)+"px");
+    if(w>0&&vb>0)e.style.setProperty("--ts",((mobQ.matches?(e.closest(".mapprof")?8.5:11):13)*vb/w).toFixed(2)+"px");
   });
 }
 {let fx=0;const again=()=>{cancelAnimationFrame(fx);fx=requestAnimationFrame(fixSvgText)};
