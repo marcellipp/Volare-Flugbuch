@@ -576,6 +576,32 @@ table.st{font-size:.78rem}table.st th,table.st td{padding:6px 4px}
 .insec{margin-left:-12px;margin-right:-12px;border-radius:0;border-left:0;border-right:0}
 .sthead{margin-bottom:8px}
 }
+
+/* Handy-Paket: Schrift, Vollbild, 3D */
+@keyframes swin{from{opacity:.2;transform:translateX(var(--sx,0))}to{opacity:1;transform:none}}
+#detail.sw{animation:swin .24s ease-out}
+@media(max-width:560px),(max-height:520px) and (orientation:landscape) and (pointer:coarse){
+body{font-size:14px}
+.btn,button.btn,.linkbtn{font-size:.8rem}
+label,.opt,.sub,.hint,details p,.panel p{font-size:.84rem}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{font-size:.85rem}
+.msec>*:not(summary),.wxbox>*:not(summary){font-size:.84rem}
+.v3vs.vp{display:none!important}
+.mfs .mrow .btn,.mfs .mrow button,.mfs .mrow label{font-size:.78rem}
+.mfs .mrow{padding:6px 8px;gap:5px 6px}
+.mfs .player{font-size:.74rem;padding:4px 8px}
+.mfs .player select,.mfs .player label,.mfs .player span{font-size:.74rem}
+.mfs .player .pbtn{min-width:34px;height:34px;font-size:.78rem}
+.mfs .mapR,.mfs .optrow,.mfs .v3side{font-size:.78rem}
+.mfs .mapR label,.mfs .optrow label,.mfs .v3side label{font-size:.78rem}
+.mfs .mapprof{padding:0 6px 4px}.mfs .mapprof svg{--ts:7.5px}
+.mfs .mapprof .seg button,.mfs .mapprof button{font-size:.72rem;padding:4px 10px}
+.mfs .v3vs{font-size:.62rem;padding:6px 4px}
+.mfs .v3st{position:absolute;left:8px;right:8px;top:50px;bottom:auto;flex-basis:auto;max-width:none;padding:4px 8px;border-radius:8px;background:rgba(250,248,242,.88);font-size:.66rem;line-height:1.3;z-index:3;pointer-events:none}
+.mfs .v3st:empty{display:none}
+.mfs .cockpit{transform:scale(.72);transform-origin:left bottom;left:6px}
+.mfs .v3fs,.mfs .mpill{font-size:.74rem}
+}
 </style>
 </head>
 <body>
@@ -1663,6 +1689,8 @@ function tileWatch(root,onBad){
   im.forEach(i=>{i.addEventListener("error",()=>{bad++;if(bad>=3&&!ok)onBad()});i.addEventListener("load",()=>ok++)});
 }
 let MAPPAD=0,MAPBASE_OV=null;
+const MOBORD=["Flugzeit","Strecke geflogen","Ø Geschwindigkeit","Bestes Steigen","Stärkstes Sinken","Höchster Punkt","Ø Thermikkreis","Thermik rechts","Thermik links","Max. Geschwindigkeit","Starthöhe","Landehöhe","Max. Thermikgewinn"];
+const mobOrd=L=>{if(typeof mobQ==="undefined"||!mobQ.matches)return L;const r=k=>{const i=MOBORD.indexOf(k[0]);return i<0?99:i};return L.map((e,i)=>[e,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0])};
 const isDash=()=>typeof mobQ!=="undefined"&&mobQ.matches&&!mfsWant;
 function mapSvg(pt,xc,th,view,full,ex,tb,bud){
   const MB=MAPBASE_OV||mapBase;
@@ -2362,7 +2390,7 @@ function renderDetail(){
     mmark();
   }
   const dl=el("dl");
-  [["Flugzeit",fDur(f.dur)],["Höchster Punkt",Math.round(f.max)+" m"],["Starthöhe",Math.round(f.start)+" m"],["Landehöhe",Math.round(f.end)+" m"],["Max. Thermikgewinn",f.thermal!=null?Math.round(f.thermal)+" m":"–"],["Thermik links",(()=>{const c=f.cl,t=c?c[0]+c[1]:0;return t>0?Math.round(c[0]/t*100)+" %":"–"})()],["Thermik rechts",(()=>{const c=f.cl,t=c?c[0]+c[1]:0;return t>0?Math.round(c[1]/t*100)+" %":"–"})()],["Ø Thermikkreis",(()=>{const d=thermDiam(f);return d?Math.round(d)+" m":"–"})()],["Bestes Steigen","+"+dec(f.mc)+" m/s"],["Stärkstes Sinken",dec(f.ms)+" m/s"],["Strecke geflogen",km(dsc(f))],["Ø Geschwindigkeit",Math.round(dsc(f)/f.dur*3.6)+" km/h"],["Max. Geschwindigkeit",f.vmax!=null?Math.round(f.vmax)+" km/h":"–"]]
+  mobOrd([["Flugzeit",fDur(f.dur)],["Höchster Punkt",Math.round(f.max)+" m"],["Starthöhe",Math.round(f.start)+" m"],["Landehöhe",Math.round(f.end)+" m"],["Max. Thermikgewinn",f.thermal!=null?Math.round(f.thermal)+" m":"–"],["Thermik links",(()=>{const c=f.cl,t=c?c[0]+c[1]:0;return t>0?Math.round(c[0]/t*100)+" %":"–"})()],["Thermik rechts",(()=>{const c=f.cl,t=c?c[0]+c[1]:0;return t>0?Math.round(c[1]/t*100)+" %":"–"})()],["Ø Thermikkreis",(()=>{const d=thermDiam(f);return d?Math.round(d)+" m":"–"})()],["Bestes Steigen","+"+dec(f.mc)+" m/s"],["Stärkstes Sinken",dec(f.ms)+" m/s"],["Strecke geflogen",km(dsc(f))],["Ø Geschwindigkeit",Math.round(dsc(f)/f.dur*3.6)+" km/h"],["Max. Geschwindigkeit",f.vmax!=null?Math.round(f.vmax)+" km/h":"–"]])
     .forEach(([k,v])=>{const d=el("div");d.append(el("dt","",k),el("dd","",v));dl.append(d)});
   MR.append(dl);
   wxBlock(f,WX,fr=>{if(ps&&ps._show)ps._show(fr)});
@@ -2436,6 +2464,14 @@ function renderDetail(){
 /* Handy: Abschnitte des Dashboards einklappbar */
 const mobQ=window.matchMedia("(max-width:560px),(max-height:520px) and (orientation:landscape) and (pointer:coarse)");
 const msecOpen={};
+(()=>{let x0=0,y0=0,t0=0,ok=false;
+  const bad=t=>t.closest&&t.closest("input,select,textarea,button,summary,a,.fpop,.tw,.msel,.player,.mapprof,.cockpit,[data-noswipe]");
+  document.addEventListener("touchstart",e=>{ok=false;if(e.touches.length!==1||!mobQ.matches||document.body.classList.contains("mfsb"))return;if(typeof view==="undefined"||view!=="dash")return;if(bad(e.target))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();ok=true},{passive:true});
+  document.addEventListener("touchend",e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Date.now()-t0>800||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.7)return;
+    const b=document.querySelectorAll(".fnav .fb");if(b.length<2)return;const bt=dx>0?b[0]:b[1];if(bt.disabled)return;
+    const D=document.getElementById("detail");if(D){D.style.setProperty("--sx",(dx>0?-28:28)+"px");D.classList.remove("sw");void D.offsetWidth;D.classList.add("sw");setTimeout(()=>D.classList.remove("sw"),320)}
+    bt.click()},{passive:true})})();
 function mobSec(D,f){
   if(!mobQ.matches||f.manual)return;
   const en=prefs.lang==="en";
@@ -3667,17 +3703,20 @@ void main(){
 const GL_FS=`#version 300 es
 precision highp float;in vec3 vC;in float vB;in vec2 vT;in vec2 vW;in float vDp;uniform sampler2D uTex;uniform float uUse;uniform vec4 uHole,uFog,uFade;out vec4 o;
 void main(){if(abs(vW.x-uHole.x)<uHole.z&&abs(vW.y-uHole.y)<uHole.w)discard;vec3 c=vC;if(uUse>.5){vec4 t=texture(uTex,vT,-.6);c=mix(vC,t.rgb*vB,t.a);}if(uFog.w>0.){float q=vDp*uFog.w;c=mix(c,uFog.rgb,1.-exp(-q*q));}float fa=1.;if(uFade.w>0.)fa=1.-smoothstep(uFade.z,uFade.w,length(vW-uFade.xy));o=vec4(c,fa);}`;
+var GLDIAG="";
+const _ph=()=>typeof mobQ!=="undefined"&&mobQ.matches;
 function glInit(){
   if(GLR!==undefined)return GLR;GLR=false;
   try{
-    const cv=document.createElement("canvas"),gl=cv.getContext("webgl2",{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)return GLR;
+    const cv=document.createElement("canvas"),gl=cv.getContext("webgl2",{antialias:!_ph(),alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl){GLDIAG="WebGL 2 ist auf diesem Gerät nicht verfügbar.";return GLR}
+    cv.addEventListener("webglcontextlost",e=>{e.preventDefault();GLDIAG="Der WebGL-Speicher ging verloren (Gerät knapp an Speicher). Seite neu laden.";GLR=false;try{if(typeof later==="function")later()}catch(_){}});
     const mk=(t,src)=>{const q=gl.createShader(t);gl.shaderSource(q,src);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(q));return q};
     const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,GL_VS));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,GL_FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error("link");
     const U={};["uWH","uPan","uRot","uCen","uEx","uD","uF","uMin","uFar","uTex","uUse","uHole","uFog","uFade"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
-    GLR={cv,gl,pr,U,bp:null,BU:null};
+    GLR={cv,gl,pr,U,bp:null,BU:null,seen:0,blank:0};
     try{const bp=gl.createProgram();gl.attachShader(bp,mk(gl.VERTEX_SHADER,BUD_VS));gl.attachShader(bp,mk(gl.FRAGMENT_SHADER,BUD_FS));gl.linkProgram(bp);if(!gl.getProgramParameter(bp,gl.LINK_STATUS))throw new Error("link");
       const BU={};["uWH","uPan","uRot","uCen","uP0","uHB","uEx","uD","uF","uMin","uFar","uSC","uRl","uPt","uEye","uCol","uMain","uAcc","uPale","uFog","uMat","uSpec","uSh","uStr","uAxis","uLogo","uLg"].forEach(n=>BU[n]=gl.getUniformLocation(bp,n));GLR.bp=bp;GLR.BU=BU}catch(e){GLR.bp=null}
-  }catch(e){GLR=false}
+  }catch(e){GLR=false;GLDIAG="WebGL-Start fehlgeschlagen: "+String(e&&e.message||e).slice(0,80)}
   return GLR;
 }
 /* ===== Gipfel und Orte =====
@@ -3893,7 +3932,7 @@ function cellCols(TT){
 }
 function glTexUp(gl,cv){
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  let src=cv;const mxs=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(src.width>mxs||src.height>mxs){const k=Math.min(mxs/src.width,mxs/src.height),q=document.createElement("canvas");q.width=Math.floor(src.width*k);q.height=Math.floor(src.height*k);q.getContext("2d").drawImage(src,0,0,q.width,q.height);src=q}
+  let src=cv;const mxs=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),_ph()?4096:99999);if(src.width>mxs||src.height>mxs){const k=Math.min(mxs/src.width,mxs/src.height),q=document.createElement("canvas");q.width=Math.floor(src.width*k);q.height=Math.floor(src.height*k);q.getContext("2d").drawImage(src,0,0,q.width,q.height);src=q}
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const an=gl.getExtension("EXT_texture_filter_anisotropic");if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(16,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
@@ -4116,7 +4155,7 @@ gl.uniform3f(BU.uP0,it.x,it.y,it.z);gl.uniform2f(BU.uHB,Math.cos(it.hb),Math.sin
 function glDraw(d,w,h,dpr,P){
   const R=glInit();if(!R||!d.TT)return null;
   try{
-    const{gl,pr,U,cv}=R,W2=Math.round(w*dpr),H2=Math.round(h*dpr);if(cv.width!==W2||cv.height!==H2){cv.width=W2;cv.height=H2}
+    if(_ph())dpr=Math.min(dpr,2);const{gl,pr,U,cv}=R,W2=Math.round(w*dpr),H2=Math.round(h*dpr);if(cv.width!==W2||cv.height!==H2){cv.width=W2;cv.height=H2}
     gl.viewport(0,0,W2,H2);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.useProgram(pr);
     gl.uniform2f(U.uWH,w,h);gl.uniform2f(U.uPan,P.px,P.py);gl.uniform4f(U.uRot,P.cy,P.sy,P.cp,P.sp);gl.uniform3f(U.uCen,d.cx+(P.tx||0),d.cy+(P.ty||0),d.cz+(P.tz||0));gl.uniform1f(U.uEx,P.ex);gl.uniform1f(U.uD,P.D);gl.uniform1f(U.uF,P.F);gl.uniform1f(U.uMin,P.nr!=null?P.nr:P.R0*.02);gl.uniform1f(U.uFar,P.fr!=null?P.fr:P.D*4+P.R0*4);
@@ -4155,9 +4194,11 @@ function glDraw(d,w,h,dpr,P){
     paint(d.TT,0);
     FL.forEach((t,k)=>{sh(k+1<FL.length?FL[k+1].hole:null);paint(t.TT,k+1)});
     R.bd=false;
+    if(!R.seen){let any=false;const px=new Uint8Array(4*Math.min(W2,2048));for(const fr of [.3,.5,.7,.85]){const row=Math.floor(H2*fr),n=Math.min(W2,2048);gl.readPixels(0,row,n,1,gl.RGBA,gl.UNSIGNED_BYTE,px);for(let q=3;q<n*4;q+=4)if(px[q]>0){any=true;break}if(any)break}
+      if(any)R.seen=1;else if(++R.blank>=4){GLDIAG="WebGL liefert auf diesem Gerät ein leeres Bild – es wird die Ersatzdarstellung verwendet.";GLR=false;return null}}
     if(P.bud&&P.bud.length&&R.bp){try{glBud(R,w,h,{px:P.px,py:P.py,cy:P.cy,sy:P.sy,cp:P.cp,sp:P.sp,cx:d.cx+(P.tx||0),cyy:d.cy+(P.ty||0),cz:d.cz+(P.tz||0),ex:P.ex,D:P.D,F:P.F,R0:P.R0,nr:P.nr,fr:P.fr,fog:P.fog,eye:P.eye,bud:P.bud});R.bd=true}catch(e){console.warn("Buddy-3D:",e.message);R.bp=null}}
     return cv;
-  }catch(e){GLR=false;return null}
+  }catch(e){GLR=false;GLDIAG="3D-Zeichnen fehlgeschlagen: "+String(e&&e.message||e).slice(0,80);return null}
 }
 /* Gleitschirm in 3D (Pilotenansicht): gewölbter Schirm mit Zellen, Profil, Leinen und Pilot im Gurtzeug; Flächen werden nach Tiefe sortiert, Rückseiten ausgeblendet */
 const RGBC=document.createElement("canvas").getContext("2d");
@@ -4226,7 +4267,8 @@ function make3D(f,o){
   let ton=true,imgOn=true;
   const cvOn=false;
   let ex0=1;
-  const st={yaw:-.6,pitch:.5236,zoom:1,ex:ex0,px:0,py:0,tx:0,ty:0,tz:0},home={yaw:-.6,pitch:.5236,zoom:1,px:0,py:0,tx:0,ty:0,tz:0};
+  const P0=typeof mobQ!=="undefined"&&mobQ.matches?(innerHeight>innerWidth?.96:.66):.5236;
+  const st={yaw:-.6,pitch:P0,zoom:1,ex:ex0,px:0,py:0,tx:0,ty:0,tz:0},home={yaw:-.6,pitch:P0,zoom:1,px:0,py:0,tx:0,ty:0,tz:0};
   tc.type="checkbox";tc.id="f_v3t";tc.checked=ton;tl.htmlFor=tc.id;tl.append(tc," Gelände");tl.title="Zeigt das Gelände rund um den Flug (Höhendaten aus dem Internet)";
   ims.setAttribute("role","group");ims.setAttribute("aria-label","Darstellung des Geländes");[["0","Relief"],["1","Luftbild"]].forEach(([v,t])=>{const q=el("button",(v==="1")===imgOn?"on":"",t);q.type="button";q.dataset.v=v;q.setAttribute("aria-pressed",(v==="1")===imgOn);q.title=v==="1"?"Luftbild über das Gelände legen":"Gelände nach Höhe eingefärbt";ims.append(q)});ims.hidden=!ton;
   const exs=el("div","exsel"),exb=[];
@@ -4244,7 +4286,7 @@ function make3D(f,o){
   hc.onchange=()=>{hidOn=hc.checked;try{localStorage.setItem("fb_v3h",hidOn?"1":"0")}catch(e){}later()};
   const zv=mkV("Höhe",-100,100,0,"","vz"),zi=zv.i;zi.setAttribute("aria-label","Ansicht in der Höhe verschieben");zi.title="Ansicht nach oben oder unten verschieben (Doppelklick: zurücksetzen)";
   zi.oninput=()=>{const d=prep(),span=d?Math.max(300,d.z1-d.base):1000;st.tz=zi.value/100*span;later()};zi.ondblclick=()=>{zi.value=0;st.tz=0;later()};
-  const pv=mkV("Winkel",10,80,30,"°","vp"),pi=pv.i;pi.setAttribute("aria-label","Sichtwinkel (Neigung) in Grad");pi.title="Sichtwinkel: 10° flach bis 80° steil (Doppelklick: 30°)";pv.show();
+  const pv=mkV("Winkel",10,80,Math.round(P0*180/Math.PI),"°","vp"),pi=pv.i;pi.setAttribute("aria-label","Sichtwinkel (Neigung) in Grad");pi.title="Sichtwinkel: 10° flach bis 80° steil (Doppelklick: 30°)";pv.show();
   pi.oninput=()=>{st.pitch=pi.value*Math.PI/180;pv.show();later()};pi.ondblclick=()=>{pi.value=30;st.pitch=home.pitch;pv.show();later()};
   const side=el("div","v3side"),grp=t=>{const g=el("div","v3grp");g.append(el("div","gl",t));side.append(g);return g};
   grp("Darstellung").append(pkl,orl);side.hidden=true;
@@ -4744,6 +4786,7 @@ function make3D(f,o){
     if(ton&&imgOn&&f.ter&&!TEXC.has(f.id))t+=(t?" ":"")+(TEXBUSY.has(f.id)?"Luftbild wird geladen …":TEXFAIL.has(f.id)?(web?"Luftbild konnte nicht geladen werden. Das geht nur in der lokalen Datei mit Internet.":"Luftbild konnte nicht geladen werden. Es wird beim nächsten Öffnen erneut versucht."):"");
     {const ps=pkStatus(f,pkOn,orOn);if(ps)t+=(t?" ":"")+ps}
     if(pil){const hint=TERPBUSY.has(f.id)?ckL0("Weites Gelände und Luftbild für die Pilotenansicht werden geladen …","Loading wide terrain and aerial image for pilot view …"):TERPFAIL.has(f.id)?ckL0("Weites Gelände konnte nicht geladen werden (Internet nötig).","Wide terrain could not be loaded (internet needed)."):!pilotOk()?ckL0("Pilotenansicht braucht das 3D-Gelände.","Pilot view needs the 3D terrain."):!f.ter?ckL0("Pilotenansicht braucht das Gelände.","Pilot view needs the terrain."):!glInit()?ckL0("Pilotenansicht braucht WebGL.","Pilot view needs WebGL."):"";if(hint)t+=(t?" ":"")+hint}
+    if(glInit()===false&&GLDIAG)t+=(t?" ":"")+GLDIAG;
     st3.textContent=t;
   };
   const ensurePeaks=()=>{
