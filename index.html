@@ -2492,21 +2492,21 @@ const mobQ=window.matchMedia("(max-width:560px),(max-height:520px) and (orientat
 const msecOpen={};
 (()=>{let x0=0,y0=0,t0=0,ok=false,lock=0,D=null,G=null,W=0,nb=null,dxl=0,sw=false;
   const bad=t=>t.closest&&t.closest("input,select,textarea,button,summary,a,.fpop,.tw,.msel,.player,.mapprof,.cockpit,[data-noswipe]");
-  const clean=()=>{if(G){G.remove();G=null}if(D){D.style.transition="";D.style.transform="";D.style.willChange=""}document.documentElement.style.overflowX="";sw=false;lock=0};
+  const clean=()=>{if(G){G.remove();G=null}if(D){D.style.transition="";D.style.transform="";D.style.transformOrigin="";D.style.willChange=""}document.documentElement.style.overflowX="";sw=false;lock=0};
   document.addEventListener("touchstart",e=>{if(sw)return;ok=false;lock=0;if(e.touches.length!==1||!mobQ.matches||document.body.classList.contains("mfsb"))return;if(typeof view==="undefined"||view!=="dash")return;
     D=document.getElementById("detail");if(!D||!e.target.closest||!e.target.closest("#detail")||bad(e.target))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();ok=true},{passive:true});
   document.addEventListener("touchmove",e=>{if(!ok||sw)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
     if(!lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dy)>Math.abs(dx)*.8){ok=false;return}lock=1;
-      W=D.clientWidth;D.style.willChange="transform";D.style.position=D.style.position||"relative";document.documentElement.style.overflowX="hidden"}
+      W=D.clientWidth;D.style.willChange="transform";D.style.transformOrigin="50% "+Math.round(innerHeight*.9+500-D.getBoundingClientRect().top)+"px";D.style.position=D.style.position||"relative";document.documentElement.style.overflowX="hidden"}
     dxl=dx;const bs=document.querySelectorAll(".fnav .fb"),i=flights.findIndex(x=>x.id===sel),dir=dx>0?-1:1,nf=flights[i+dir];nb=nf?(dx>0?bs[0]:bs[1]):null;
     if(nf&&(!G||G._id!==nf.id)){if(G)G.remove();G=el("div","twoc swghost");G._id=nf.id;try{G.append(navBar(nf));const mf=D.querySelector(".mapfull"),fr=el("div","gmap");fr.style.height=(mf?mf.offsetHeight:200)+"px";G.append(fr,statDl(nf))}catch(_){}
       const rf=D.querySelector(".fnav");let bg="",q=D.querySelector(".twoc")||D;while(q&&q!==document.documentElement){const c=getComputedStyle(q).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"&&c!=="transparent"){bg=c;break}q=q.parentElement}
-      G.style.cssText+=";left:"+(dx>0?"-100%":"100%")+";top:"+(rf?Math.round(rf.getBoundingClientRect().top-D.getBoundingClientRect().top):0)+"px;background:"+(bg||"var(--bg)");D.append(G)}
+      G.style.cssText+=";left:"+(dx>0?"-100%":"100%")+";top:"+(rf?Math.round(rf.getBoundingClientRect().top-D.getBoundingClientRect().top):0)+"px;background:"+(bg||"var(--bg)");D.append(G);try{const gf=G.querySelector(".fnav");if(rf&&gf){const d=rf.getBoundingClientRect().top-gf.getBoundingClientRect().top;if(Math.abs(d)>.5)G.style.top=(parseFloat(G.style.top)+d)+"px";const rd=[...D.querySelectorAll("dl:not(.wxd)")].find(x=>!G.contains(x)),gd=G.querySelector("dl:not(.wxd)"),fr2=G.querySelector(".gmap");if(rd&&gd&&fr2){const d2=rd.getBoundingClientRect().top-gd.getBoundingClientRect().top;if(Math.abs(d2)>.5)fr2.style.height=Math.max(0,fr2.offsetHeight+d2)+"px"}}}catch(_){}}
     if(!nf&&G){G.remove();G=null}
-    const k=nf?1:.25;D.style.transition="none";D.style.transform="translateX("+Math.round(dx*k)+"px)";
+    const k=nf?1:.25;D.style.transition="none";D.style.transform="translateX("+Math.round(dx*k)+"px) rotate("+(dx*k/W*4).toFixed(2)+"deg)";
     if(e.cancelable)e.preventDefault()},{passive:false});
   const fin=e=>{if(!ok||!lock){ok=false;return}ok=false;const dx=dxl,v=Math.abs(dx)/Math.max(1,Date.now()-t0),go=nb&&!nb.disabled&&(Math.abs(dx)>W*.3||(Math.abs(dx)>50&&v>.5));sw=true;
-    D.style.transition="transform .2s ease-out";D.style.transform="translateX("+(go?(dx>0?W:-W):0)+"px)";
+    D.style.transition="transform .2s ease-out";D.style.transform="translateX("+(go?(dx>0?W:-W):0)+"px) rotate(0deg)";
     setTimeout(()=>{const b2=nb;clean();if(go&&b2)b2.click()},210)};
   document.addEventListener("touchend",fin,{passive:true});document.addEventListener("touchcancel",()=>{if(lock){ok=false;sw=true;if(D){D.style.transition="transform .2s";D.style.transform=""}setTimeout(clean,210)}},{passive:true})})();
 function mobSec(D,f){
