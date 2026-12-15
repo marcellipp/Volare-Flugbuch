@@ -549,6 +549,9 @@ summary.wxsum h3{margin:0;font-size:.95rem;font-weight:600}
 .gtile b{font-size:1.3rem}.gtile .gico{width:30px!important;height:30px!important}
 .msel{flex-wrap:wrap;gap:4px 8px}.msel input[type=range]{width:auto;flex:1 1 90px;min-width:70px}
 .maptb{gap:6px 12px}
+.importbar{display:flex;flex-wrap:nowrap;gap:5px;align-items:center}.importbar button{flex:0 0 auto;min-width:0;white-space:nowrap;font-size:10.5px;padding:7px 7px;letter-spacing:-.1px}.importbar .linkbtn{margin:0}
+.allmap .mapwrap{touch-action:none}
+.bfdd{margin:0}.bfdd>summary{list-style:none;cursor:pointer;font-size:.85rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;justify-content:space-between;align-items:center}.bfdd>summary::-webkit-details-marker{display:none}.bfdd>summary::after{content:"▾";color:var(--muted)}.bfdd[open]>summary::after{content:"▴"}.bfdd>.bchips{margin-top:8px}
 .bsort{display:flex;align-items:center;gap:8px;margin:6px 0 4px;font-size:.8rem}.bsort select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.bsort .btn{padding:5px 10px}.bsall{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .tw{overflow:visible;margin:0 -12px}
 table.bt,table.bt tbody{display:block;width:100%}
@@ -619,6 +622,13 @@ table.bt td:nth-child(4){font-size:.88rem}
 table.bt td:nth-child(5){font-size:.82rem}
 table.bt td:nth-child(7){font-size:.72rem}
 table.bt td:nth-child(n+8):nth-child(-n+10){font-size:.78rem}
+table.bt tr{grid-template-columns:22px 26px 1fr 1fr 1fr 30px;column-gap:4px;padding:4px 10px 4px 8px}
+table.bt td{line-height:1.2}
+table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nth-child(10)::before{font-size:.55rem}
+/* Statistik kompakter */
+.facts{grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}.fact{padding:8px 10px;border-radius:12px}.fact b{font-size:1.2rem}.fact span{font-size:.78rem;margin-top:1px}.fact small{display:none}
+.tiles,#stats .tiles.rec{gap:6px}.tile{padding:5px 9px 6px}.tile .tv,.tile.big .tv{font-size:1.1rem}.tile.big{padding:6px 10px}.tile .tk{font-size:.66rem}.tile .ts{font-size:.6rem}
+#stats h3{margin:12px 0 6px}
 table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nth-child(10)::before{font-size:.56rem}
 .bsort{margin:2px 0}
 .bsort select,.bsort .btn{padding:4px 8px;font-size:.78rem}
@@ -2681,7 +2691,7 @@ function funFacts(L){
        const ev=gk/8.849,pct=v=>v.toLocaleString("de-CH",{maximumSignificantDigits:2});
        const space=[dec(ev,ev<10?1:0)+"×","so hoch wie der Mount Everest (8849 m)",
          "Höhengewinn gesamt: "+fmtKm(gk)+(nxt&&nxt[1]>8.849?" · bis "+nxt[0]+": noch "+fmtKm(nxt[1]-gk):"")];
-const F=[space,
+const F=[...(typeof mobQ!=="undefined"&&mobQ.matches?[]:[space]),
     [dec(km/40075*100,1)+" %","einer Erdumrundung","geflogene Strecke: "+dec(km,0)+" km"],
     [h>=48?dec(h/24,1)+" Tage":dec(h,1)+" Std.","in der Luft","ohne Pause aneinandergereiht"]];
   const o=el("div","facts");F.forEach(([a,b,c])=>{const d=el("div","fact");d.append(el("b","",a),el("span","",b),el("small","",c));d.title=c;o.append(d)});return o;
@@ -2811,17 +2821,18 @@ function buildAllMap(L){
   wrap.append(svg,zb);
   wrap.addEventListener("wheel",e=>{e.preventDefault();const[mx,my]=pos(e);zoomAt(mx,my,e.deltaY<0?1.25:.8)},{passive:false});
   wrap.addEventListener("dblclick",e=>{const[mx,my]=pos(e);zoomAt(mx,my,2)});
-  let dr=null;
-  wrap.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest(".zbtns"))return;dr={x:e.clientX,y:e.clientY,vx:view.vx,vy:view.vy,moved:false};wrap.classList.add("drag");try{wrap.setPointerCapture(e.pointerId)}catch(_){}});
+  let dr=null;const tp=new Map();let pd2=0,pm2=null;
+  wrap.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest(".zbtns"))return;if(e.pointerType==="touch"){tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){dr=null;wrap.classList.remove("drag");const a=[...tp.values()];pd2=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);pm2=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];try{wrap.setPointerCapture(e.pointerId)}catch(_){}return}}dr={x:e.clientX,y:e.clientY,vx:view.vx,vy:view.vy,moved:false};wrap.classList.add("drag");try{wrap.setPointerCapture(e.pointerId)}catch(_){}});
   wrap.addEventListener("pointermove",e=>{
+    if(tp.has(e.pointerId)){tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const a=[...tp.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),cx=(a[0][0]+a[1][0])/2,cy=(a[0][1]+a[1][1])/2,r=svg.getBoundingClientRect(),k3=W/r.width;if(pm2){view.vx-=(cx-pm2[0])*k3/view.z;view.vy-=(cy-pm2[1])*k3/view.z}pm2=[cx,cy];if(pd2>0&&d>0)zoomAt((cx-r.left)*k3,(cy-r.top)*k3,d/pd2);else later();pd2=d;e.preventDefault();return}}
     if(dr){const k2=pos(e)[2],dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(Math.abs(dx)+Math.abs(dy)>4)dr.moved=true;if(dr.moved){view.vx=dr.vx-dx*k2/view.z;view.vy=dr.vy-dy*k2/view.z;later()}return}
     if(e.pointerType!=="mouse")return;const t=document.elementFromPoint(e.clientX,e.clientY),i=t&&t.classList&&t.classList.contains("ah")?+t.dataset.i:-1;if(i!==cur)showF(i);
   });
   const end=e=>{if(!dr)return;const was=dr;dr=null;wrap.classList.remove("drag");if(!was.moved){const t=document.elementFromPoint(e.clientX,e.clientY);if(t&&t.classList&&t.classList.contains("ah")){sel=F[+t.dataset.i].id;goFlight()}}};
-  wrap.addEventListener("pointerup",end);wrap.addEventListener("pointercancel",()=>{dr=null;wrap.classList.remove("drag")});
+  const tpd=e=>{tp.delete(e.pointerId);if(tp.size<2){pd2=0;pm2=null}};wrap.addEventListener("pointerup",e=>{const was2=tp.size>=2;tpd(e);if(was2){dr=null;wrap.classList.remove("drag");return}end(e)});wrap.addEventListener("pointercancel",e=>{tpd(e);dr=null;wrap.classList.remove("drag")});
   wrap.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!dr&&cur>=0)showF(-1)});
   function paint(){box.querySelectorAll(".ylg i").forEach(i=>{i.style.background=cm()==="jahr"?YCOL[years.indexOf(+i.dataset.y)%YCOL.length]:"var(--line)"})}
-  const tb=el("div","maptb");tb.append(baseSel());
+  const tb=el("div","maptb");if(!(typeof mobQ!=="undefined"&&mobQ.matches))tb.append(baseSel());
   {const w=el("span","msel"),l=el("label","","Farbe"),q=el("select");q.id="sel_acol";l.htmlFor=q.id;
     [["flug","Jeder Flug eine eigene Farbe"],...(all?[["jahr","Pro Jahr"]]:[]),["eins","Einfarbig"]].forEach(([v,t])=>{const o=el("option","",t);o.value=v;q.append(o)});
     q.value=cm();q.onchange=()=>{allCol=q.value;try{localStorage.setItem("fb_acol",allCol)}catch(e){}paint();later()};w.append(l,q);tb.append(w)}
@@ -2944,12 +2955,13 @@ function renderBook(){
   if(cs.length>1)chips.append(sel2("Land",[["","Alle Länder"],...cs.map(x=>[x,cName(x)])],"c"));
   const fc=el("input"),fl3=el("label","chip tog"+(bookF.f?" act":""),"");fc.type="checkbox";fc.id="bf_f";fc.checked=bookF.f;fl3.append(fc,"★ nur Favoriten");fc.onchange=()=>{bookF.f=fc.checked;fl3.classList.toggle("act",fc.checked);paint()};
   chips.append(...(fgMode?[]:[sel2("Tandem",[["","Alle Flüge"],["t","Nur Tandem"],["n","Ohne Tandem"]],"t"),ml]),fl3,rb);
+  let fdd=null;if(typeof mobQ!=="undefined"&&mobQ.matches){fdd=el("details","bfdd");const sm=el("summary","");fdd.append(sm,chips);bar.append(fdd);fdd.upd=()=>{const n=(bookF.g?1:0)+(bookF.c?1:0)+(bookF.t?1:0)+(bookF.m?1:0)+(bookF.f?1:0);sm.textContent="Filter"+(n?" ("+n+" aktiv)":"")};fdd.upd()}
   B.append(bar,body);
   const filt=()=>{const q=bookF.q.trim().toLowerCase().split(/\s+/).filter(Boolean);return L0.filter(f=>(!bookF.g||gvF(f)===bookF.g)&&(!bookF.c||f.country===bookF.c)&&(!bookF.t||(bookF.t==="t"?!!f.tandem:!f.tandem))&&(!bookF.f||f.fav)&&(!bookF.m||(f.media&&f.media.length)||(f.videos&&f.videos.length)||(f.links&&f.links.length))&&(!q.length||(h=>q.every(w=>h.includes(w)))(bookHay(f))))};
   const paint=()=>{
     body.textContent="";const L=filt(),on=L.length!==L0.length;
     cnt.textContent=(on?L.length+" von "+L0.length:L.length)+" Flüge · "+fDur(L.reduce((a,f)=>a+f.dur,0))+" · "+km(L.reduce((a,f)=>a+dsc(f),0));
-    rb.hidden=!(bookF.q||bookF.g||bookF.c||bookF.t||bookF.m||bookF.f);
+    rb.hidden=!(bookF.q||bookF.g||bookF.c||bookF.t||bookF.m||bookF.f);if(fdd)fdd.upd();
     if(!L.length){body.append(el("p","sub","Keine Flüge passen zu Suche und Filtern."));return}
     {const dt=el("details","allmapbox"),sm=el("summary","wxsum");try{dt.open=localStorage.getItem("fb_amo")!=="0"}catch(e){}
       sm.append(el("h3","","Karte "+(on?"der gefundenen Flüge":bookYear==="all"?"aller Flüge":"der Flüge "+bookYear)));dt.append(sm,buildAllMap(L));
