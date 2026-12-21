@@ -1767,7 +1767,7 @@ function mapSvg(pt,xc,th,view,full,ex,tb,bud){
   }
   if(bud)bud.forEach((b,bi)=>{if(b.pt.length>1){const d=a=>"M"+a.map(q=>px(q)+","+py(q)).join(" L");s+=`<path class="bud" data-bi="${bi}" data-bs="a" style="stroke:${b.col}" d="${d(b.pt)}"/><path class="bud" data-bi="${bi}" data-bs="b" style="stroke:${b.col}" d="${d(b.pt.slice(b.k0,b.k1+1))}"/>`}});
   s+=cas+sgs;
-  mapStat={n:cnt,full:!!full};mapLast={PP,N,trk,px,py};
+  mapStat={n:cnt,full:!!full};mapLast={PP,N,trk,px,py,sc};
   if(tb)tb.forEach(g=>{if(g.pts.length<2)return;const d="M"+g.pts.map(q=>px(q)+","+py(q)).join(" L");s+=`<path class="tbh" d="${d}"/><path class="tbl s${g.lvl}" d="${d}"/>`});
   if(th)s+=thermalOverlay(th,px,py);
   if(ex)ex.forEach((e,k)=>{const x=px(e.p),y=py(e.p),r=x>W-170,dy=(k-(ex.length-1)/2)*15;s+=`<circle class="exm ${e.c}" cx="${x}" cy="${y}" r="7"/><text class="exl" x="${r?x-12:x+12}" y="${y+4+dy}"${r?' text-anchor="end"':''}>${e.t}</text>`});
@@ -2421,7 +2421,7 @@ function renderDetail(){
       };
       const play=()=>{{const pw=playWin(f);if(cur>=pw[1]-1e-9||cur<pw[0])cur=pw[0]}cam.x=cam.y=0;cam.rec=false;cam.t=performance.now();wrap.classList.add("playing");
         /* Beim Abspielen auf die laufende Position heranzoomen (nur wenn «Karte folgt» an ist und noch nicht herangezoomt wurde) */
-        if(fc.checked){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else if(view.z<(mobQ.matches?1.7:3)){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=mobQ.matches?1.7:4;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}catch(e){}}
+        if(fc.checked){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else{/* Zoom über Massstab: Bildschirmbreite = 2 km (111195 m pro Breitengrad) */const zt=Math.max(1.05,Math.min(12,W*111195/(2000*(mapLast.sc||1))));if(view.z<zt-.05){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=zt;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}}catch(e){}}
         if(fc.checked&&!show3&&view.z>1){MAPPAD=W*.4;update()}ps._playing=true;pb.textContent="❚❚";pb.title="Pause";pb.setAttribute("aria-label","Pause");last=performance.now();raf2=requestAnimationFrame(step)};
       pb.onclick=()=>{if(ps._playing)stop();else play()};
       rs.onclick=()=>{stop();cur=playWin(f)[0];ps._hold=null;cks.forEach(a=>{a.hidden=true});sl.value=0;tl.textContent="";ps._clear()};
