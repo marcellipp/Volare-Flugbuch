@@ -2399,12 +2399,14 @@ function renderDetail(){
         let q=qAt(cur);if(!q)return;
         if(cur<0||cur>1){const T=f.ts+cur*f.dur*1000;for(const b of budVis(f)){const a=budAt(b,T);if(a){q=[mapLast.px([a.la,a.lo]),mapLast.py([a.la,a.lo])];break}}}
         /* Karte steht still; die Marke darf sich im Spielraum frei bewegen. Erst am Rand gleitet die Karte ruhig nach. Neu aufgebaut wird nur selten */
-        if(!MAPPAD||Math.abs(cam.x)>MAPPAD*.7||Math.abs(cam.y)>MAPPAD*.7){if(!MAPPAD)MAPPAD=W*.4;update();q=qAt(cur);if(!q)return}
+        if(!MAPPAD||Math.abs(cam.x)>MAPPAD*.55||Math.abs(cam.y)>MAPPAD*.55){if(!MAPPAD)MAPPAD=W*.4;update();q=qAt(cur);if(!q)return}
         const P=MAPPAD,mx=q[0]-W/2,my=q[1]-H/2,now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-cam.t)/1000));cam.t=now;
         const rx=mx-cam.x,ry=my-cam.y;
         if(Math.abs(rx)>W*.2||Math.abs(ry)>H*.2)cam.rec=true;
         if(cam.rec){const a=1-Math.exp(-dt*3);cam.x+=rx*a;cam.y+=ry*a;if(Math.abs(mx-cam.x)<W*.03&&Math.abs(my-cam.y)<H*.03)cam.rec=false}
         cam.x=Math.max(mx-W*.42,Math.min(mx+W*.42,cam.x));cam.y=Math.max(my-H*.42,Math.min(my+H*.42,cam.y));
+        /* nie weiter schieben, als die Karte gezeichnet ist (sonst graue Fläche am Rand) */
+        cam.x=Math.max(-P*.94,Math.min(P*.94,cam.x));cam.y=Math.max(-P*.94,Math.min(P*.94,cam.y));
         const k=svg.getBoundingClientRect().width/(W+2*P);svg.style.willChange="transform";svg.style.transformOrigin="0 0";svg.style.transform="translate("+(-cam.x*k).toFixed(2)+"px,"+(-cam.y*k).toFixed(2)+"px)";
       };
       ckS.redraw=()=>{if(ps._hold!=null)ckUpd(ps._hold)};
