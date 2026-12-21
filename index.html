@@ -2414,7 +2414,9 @@ function renderDetail(){
         const k=svg.getBoundingClientRect().width/(W+2*P);svg.style.willChange="transform";svg.style.transformOrigin="0 0";svg.style.transform="translate("+(-cam.x*k).toFixed(2)+"px,"+(-cam.y*k).toFixed(2)+"px)";
       };
       ckS.redraw=()=>{if(ps._hold!=null)ckUpd(ps._hold)};
-      const apply=()=>{const c=Math.max(0,Math.min(1,cur)),pw=playWin(f);ps._hold=c;ps._holdU=cur;ckUpd(c);ps._show(c,cur);sl.value=Math.round((cur-pw[0])/(pw[1]-pw[0])*1000);tl.textContent=(cur<0?"−"+fDur(-cur*f.dur):cur>1?"+"+fDur((cur-1)*f.dur):fDur(cur*f.dur))+" / "+fDur(f.dur);follow()};
+      const apply=()=>{const c=Math.max(0,Math.min(1,cur)),pw=playWin(f);ps._hold=c;ps._holdU=cur;ckUpd(c);ps._show(c,cur);sl.value=Math.round((cur-pw[0])/(pw[1]-pw[0])*1000);tl.textContent=(cur<0?"−"+fDur(-cur*f.dur):cur>1?"+"+fDur((cur-1)*f.dur):fDur(cur*f.dur))+" / "+fDur(f.dur);if(ps._playing||show3)follow();else ctr()};
+      /* Marke beim Spulen/Anhalten (Regler, Stopp, +30 s) in die Kartenmitte holen */
+      const ctr=()=>{if(ctr._r)return;ctr._r=requestAnimationFrame(()=>{ctr._r=0;if(ps._playing||show3||!fc.checked||view.z<=1||!mapLast.N)return;const q=qAt(Math.max(0,Math.min(1,cur)));if(!q)return;const dx=q[0]-W/2,dy=q[1]-H/2;if(Math.abs(dx)<W*.02&&Math.abs(dy)<H*.02)return;MAPPAD=0;cam.x=dx;cam.y=dy;update()})};
       const stop=()=>{{const had=MAPPAD>0||cam.x||cam.y||svg.style.transform;/* beim Anhalten Karte auf die Marke zentrieren */if(MAPPAD&&!show3&&fc.checked&&view.z>1&&mapLast.N){const q=qAt(cur);if(q){cam.x=q[0]-W/2;cam.y=q[1]-H/2}}MAPPAD=0;wrap.classList.remove("playing");if(had)update()}ps._playing=false;if(show3&&v3.draw)setTimeout(v3.draw,0);cancelAnimationFrame(raf2);raf2=0;if(typeof mmark==="function")mmark();pb.textContent="▶";pb.title="Flug abspielen";pb.setAttribute("aria-label","Flug abspielen")};
       const step=ts=>{
         if(!ps.isConnected){stop();return}
@@ -2426,7 +2428,7 @@ function renderDetail(){
         if(fc.checked){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else{/* Zoom über Massstab: Bildschirmbreite = 2 km (111195 m pro Breitengrad) */const zt=Math.max(1.05,Math.min(12,W*111195/(2000*(mapLast.sc||1))));if(view.z<zt-.05){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=zt;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}}catch(e){}}
         if(fc.checked&&!show3&&view.z>1){MAPPAD=W*.4;update()}ps._playing=true;pb.textContent="❚❚";pb.title="Pause";pb.setAttribute("aria-label","Pause");last=performance.now();raf2=requestAnimationFrame(step)};
       pb.onclick=()=>{if(ps._playing)stop();else play()};
-      rs.onclick=()=>{stop();cur=playWin(f)[0];ps._hold=null;cks.forEach(a=>{a.hidden=true});sl.value=0;tl.textContent="";ps._clear()};
+      rs.onclick=()=>{stop();cur=playWin(f)[0];ps._hold=null;cks.forEach(a=>{a.hidden=true});sl.value=0;tl.textContent="";ps._clear();ctr()};
       jb.type="button";jb.title="30 Sekunden vorspringen";jb.setAttribute("aria-label","30 Sekunden vorspringen");jb.onclick=()=>{const pw=playWin(f);cur=Math.min(pw[1],Math.max(pw[0],cur)+30/f.dur);apply();if(ps._playing&&cur>=pw[1]-1e-9)stop()};
       sl.oninput=()=>{const pw=playWin(f);cur=pw[0]+sl.value/1000*(pw[1]-pw[0]);apply()};
       sp.onchange=()=>{spd=+sp.value;const pm=!!(show3&&v3.pilotOn&&v3.pilotOn());if(pm)spdP=spd;else spdN=spd;try{localStorage.setItem(pm?"fb_pspdp":"fb_pspd",String(spd))}catch(e){}if(v3.msg)v3.msg();if(ps._playing&&show3&&v3.draw)v3.draw()};ps._spd=()=>spd;
