@@ -2421,7 +2421,7 @@ function renderDetail(){
       };
       const play=()=>{{const pw=playWin(f);if(cur>=pw[1]-1e-9||cur<pw[0])cur=pw[0]}cam.x=cam.y=0;cam.rec=false;cam.t=performance.now();wrap.classList.add("playing");
         /* Beim Abspielen auf die laufende Position heranzoomen (nur wenn «Karte folgt» an ist und noch nicht herangezoomt wurde) */
-        if(fc.checked){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else if(view.z<3){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=4;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}catch(e){}}
+        if(fc.checked){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else if(view.z<(mobQ.matches?2.5:3)){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=mobQ.matches?2.5:4;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}catch(e){}}
         if(fc.checked&&!show3&&view.z>1){MAPPAD=W*.4;update()}ps._playing=true;pb.textContent="❚❚";pb.title="Pause";pb.setAttribute("aria-label","Pause");last=performance.now();raf2=requestAnimationFrame(step)};
       pb.onclick=()=>{if(ps._playing)stop();else play()};
       rs.onclick=()=>{stop();cur=playWin(f)[0];ps._hold=null;cks.forEach(a=>{a.hidden=true});sl.value=0;tl.textContent="";ps._clear()};
