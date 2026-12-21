@@ -5231,15 +5231,15 @@ if(isD){
 const MN=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],WD=["Mo","Di","Mi","Do","Fr","Sa","So"],sel=i.value,today=isoLocal(Date.now());
 let cy,cm;{const m=/^(\d{4})-(\d{2})-\d{2}$/.exec(sel);const d=m?new Date(+m[1],+m[2]-1,1):new Date();cy=d.getFullYear();cm=d.getMonth()}
 const cal=el("div"),hd=el("div"),grid=el("div"),lab2=el("strong");
-hd.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:8px";lab2.style.cssText="flex:1;text-align:center";
-grid.style.cssText="display:grid;grid-template-columns:repeat(7,1fr);gap:4px";
-const nav=(t,dm)=>{const b=el("button","",t);b.type="button";b.style.cssText="padding:6px 12px;min-width:40px";b.onclick=()=>{let m=cm+dm;cy+=Math.floor(m/12);cm=((m%12)+12)%12;draw()};return b};
+hd.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:4px";lab2.style.cssText="flex:1;text-align:center";
+grid.style.cssText="display:grid;grid-template-columns:repeat(7,1fr);gap:2px";box.style.cssText="max-width:320px;padding:12px 14px";h.style.margin="0 0 6px";h.style.fontSize=".85rem";
+const nav=(t,dm)=>{const b=el("button","",t);b.type="button";b.style.cssText="padding:2px 8px;min-width:34px;font-size:.9rem";b.onclick=()=>{let m=cm+dm;cy+=Math.floor(m/12);cm=((m%12)+12)%12;draw()};return b};
 hd.append(nav("«",-12),nav("‹",-1),lab2,nav("›",1),nav("»",12));
-const draw=()=>{grid.textContent="";lab2.textContent=MN[cm]+" "+cy;WD.forEach(w=>{const x=el("span","",w);x.style.cssText="text-align:center;font-size:.72rem;color:var(--muted)";grid.append(x)});
+const draw=()=>{grid.textContent="";lab2.textContent=MN[cm]+" "+cy;WD.forEach(w=>{const x=el("span","",w);x.style.cssText="text-align:center;font-size:.65rem;color:var(--muted)";grid.append(x)});
 const off=(new Date(cy,cm,1).getDay()+6)%7,n=new Date(cy,cm+1,0).getDate();for(let k=0;k<off;k++)grid.append(el("span"));
-for(let d=1;d<=n;d++){const iso=cy+"-"+String(cm+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),b=el("button",iso===sel?"yes":"",String(d));b.type="button";b.style.cssText="padding:0;min-height:38px"+(iso===today&&iso!==sel?";border-color:var(--accent);font-weight:700":"");b.onclick=()=>{f.value=iso;close(true)};grid.append(b)}};
+for(let d=1;d<=n;d++){const iso=cy+"-"+String(cm+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),b=el("button",iso===sel?"yes":"",String(d));b.type="button";b.style.cssText="padding:0;min-height:30px;font-size:.85rem;border-radius:8px"+(iso===today&&iso!==sel?";border-color:var(--accent);font-weight:700":"");b.onclick=()=>{f.value=iso;close(true)};grid.append(b)}};
 draw();cal.append(hd,grid);
-const td=el("button","","Heute");td.type="button";td.onclick=()=>{f.value=today;close(true)};row.append(td,no);box.append(h,cal,row)}
+const td=el("button","","Heute");td.type="button";td.onclick=()=>{f.value=today;close(true)};row.style.marginTop="8px";[td,no].forEach(b=>b.style.cssText="padding:4px 12px;font-size:.85rem");row.append(td,no);box.append(h,cal,row)}
 else{row.append(no,yes);box.append(h,f,row)}
 ov.append(box);document.body.append(ov);
 if(!isD)setTimeout(()=>{try{f.focus();f.type==="text"&&f.setSelectionRange(f.value.length,f.value.length)}catch(_){}},30)};
