@@ -482,6 +482,8 @@ body.mfsb{overflow:hidden}
 .mfs .mapL{display:contents}
 .mfs .mapwrap:not([hidden]){order:2;flex:1 1 0;min-height:0;border-radius:0;border:0;display:flex;align-items:center;justify-content:center}
 .mfs .mapwrap svg{width:100%;height:auto;max-height:100%}
+.mfs .mapwrap svg[style*="margin"]{flex:none;max-width:none;max-height:none}
+.mfs .mapwrap svg:not([style*="margin"]){margin:0}
 .mfs .v3:not([hidden]){order:2;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 .mfs .v3stage{flex:1 1 0;min-height:0}
 .mfs .v3fs{display:none}
@@ -2339,7 +2341,7 @@ function renderDetail(){
       try{new ResizeObserver(fitR).observe(mL)}catch(e){}window.addEventListener("resize",fitR);fitR.run=fitR;mR._fit=fitR;
       optSet();setM(show3);fitR();
       {const ph=()=>mobQ.matches,xb=el("button","ghost sm mfsx","✕");xb.type="button";xb.title=xb.ariaLabel=prefs.lang==="en"?"Close full screen":"Vollbild schliessen";mrow.append(xb);
-        const goFs=on=>{mfsWant=on;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep()};
+        const goFs=on=>{mfsWant=on;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep();if(on){/* tatsächliche Rahmengrösse übernehmen, damit die Karte den Rahmen ganz füllt (kein grauer Balken) */const fit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();fit(n-1)}});fit(2)}};
         xb.onclick=()=>{if(history.state&&history.state.mfs){history.back()}else goFs(false)};
         if(ph()){
           if(mfsWant){MAP.classList.add("mfs");document.body.classList.add("mfsb");MAP.prepend(topw);mR.hidden=false;ob.classList.remove("on");ob.removeAttribute("aria-pressed");ob.textContent=prefs.lang==="en"?"Options":"Optionen";
@@ -2399,7 +2401,7 @@ function renderDetail(){
         let q=qAt(cur);if(!q)return;
         if(cur<0||cur>1){const T=f.ts+cur*f.dur*1000;for(const b of budVis(f)){const a=budAt(b,T);if(a){q=[mapLast.px([a.la,a.lo]),mapLast.py([a.la,a.lo])];break}}}
         /* Karte steht still; die Marke darf sich im Spielraum frei bewegen. Erst am Rand gleitet die Karte ruhig nach. Neu aufgebaut wird nur selten */
-        if(!MAPPAD||Math.abs(cam.x)>MAPPAD*.55||Math.abs(cam.y)>MAPPAD*.55){if(!MAPPAD)MAPPAD=W*.4;update();q=qAt(cur);if(!q)return}
+        if(!MAPPAD||Math.abs(cam.x)>MAPPAD*.7||Math.abs(cam.y)>MAPPAD*.7){if(!MAPPAD)MAPPAD=W*.4;update();q=qAt(cur);if(!q)return}
         const P=MAPPAD,mx=q[0]-W/2,my=q[1]-H/2,now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-cam.t)/1000));cam.t=now;
         const rx=mx-cam.x,ry=my-cam.y;
         if(Math.abs(rx)>W*.2||Math.abs(ry)>H*.2)cam.rec=true;
