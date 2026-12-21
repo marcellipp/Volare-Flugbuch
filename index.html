@@ -2403,10 +2403,11 @@ function renderDetail(){
         /* Karte steht still; die Marke darf sich im Spielraum frei bewegen. Erst am Rand gleitet die Karte ruhig nach. Neu aufgebaut wird nur selten */
         const far=MAPPAD&&(Math.abs(q[0]-W/2)>MAPPAD*.75||Math.abs(q[1]-H/2)>MAPPAD*.75);
         if(!MAPPAD||far||Math.abs(cam.x)>MAPPAD*.7||Math.abs(cam.y)>MAPPAD*.7){if(!MAPPAD)MAPPAD=W*.4;if(far){cam.x=q[0]-W/2;cam.y=q[1]-H/2}update();q=qAt(cur);if(!q)return}
-        const P=MAPPAD,mx=q[0]-W/2,my=q[1]-H/2,now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-cam.t)/1000));cam.t=now;
-        const rx=mx-cam.x,ry=my-cam.y;
-        if(Math.abs(rx)>W*.2||Math.abs(ry)>H*.2)cam.rec=true;
-        if(cam.rec){const a=1-Math.exp(-dt*3);cam.x+=rx*a;cam.y+=ry*a;if(Math.abs(mx-cam.x)<W*.03&&Math.abs(my-cam.y)<H*.03)cam.rec=false}
+        const P=MAPPAD,now=performance.now();cam.t=now;
+        /* Kamera = Mittelwert der Position über etwa einen Thermikkreis (±12 s Flugzeit): Kreise lassen die Karte nicht zittern, im Geradeausflug keine Verzögerung */
+        let tx=q[0],ty=q[1];
+        if(cur>=0&&cur<=1&&f.dur>0){let sx=0,sy=0,n=0;for(let i=-4;i<=4;i++){const g=qAt(Math.max(0,Math.min(1,cur+i*3/f.dur)));if(g){sx+=g[0];sy+=g[1];n++}}if(n){tx=sx/n;ty=sy/n}}
+        const mx=q[0]-W/2,my=q[1]-H/2;cam.x=tx-W/2;cam.y=ty-H/2;cam.rec=false;
         cam.x=Math.max(mx-W*.28,Math.min(mx+W*.28,cam.x));cam.y=Math.max(my-H*.28,Math.min(my+H*.28,cam.y));
         /* nie weiter schieben, als die Karte gezeichnet ist (sonst graue Fläche am Rand) */
         cam.x=Math.max(-P*.94,Math.min(P*.94,cam.x));cam.y=Math.max(-P*.94,Math.min(P*.94,cam.y));
