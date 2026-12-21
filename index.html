@@ -1719,7 +1719,7 @@ function tileLayer(base,bounds,px,py,W,H,Z,sc,k){
   const tx=(lo,z)=>Math.floor((lo+180)/360*2**z),ty=(la,z)=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
   const lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI,lon=(x,z)=>x/2**z*360-180;
   let x0,x1,y0,y1;
-  for(;;){x0=tx(loW,z);x1=tx(loE,z);y0=ty(laN,z);y1=ty(laS,z);if((x1-x0+1)*(y1-y0+1)<=(MAPPAD?160:110)||z<=5)break;z--}
+  for(;;){x0=tx(loW,z);x1=tx(loE,z);y0=ty(laN,z);y1=ty(laS,z);if((x1-x0+1)*(y1-y0+1)<=(typeof mobQ!=="undefined"&&mobQ.matches?(MAPPAD?72:90):(MAPPAD?160:110))||z<=5)break;z--}
   let o="";const n=2**z;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
     if(x<0||y<0||x>=n||y>=n)continue;
@@ -2412,12 +2412,12 @@ function renderDetail(){
       const stop=()=>{{const had=MAPPAD>0||cam.x||cam.y||svg.style.transform;MAPPAD=0;wrap.classList.remove("playing");if(had)update()}ps._playing=false;if(show3&&v3.draw)setTimeout(v3.draw,0);cancelAnimationFrame(raf2);raf2=0;if(typeof mmark==="function")mmark();pb.textContent="▶";pb.title="Flug abspielen";pb.setAttribute("aria-label","Flug abspielen")};
       const step=ts=>{
         if(!ps.isConnected){stop();return}
-        const dt=Math.min(.25,(ts-last)/1000);last=ts;{const pw=playWin(f);cur=Math.min(pw[1],cur+dt*spd/f.dur);apply();
-        if(cur>=pw[1]-1e-9){stop();return}}raf2=requestAnimationFrame(step);
+        const dt=Math.min(.25,(ts-last)/1000);last=ts;{const pw=playWin(f);cur=Math.min(pw[1],cur+dt*spd/f.dur);const slow=mobQ.matches&&ts-(ps._ap||0)<30&&cur<pw[1]-1e-9;if(!slow){ps._ap=ts;apply()}
+        if(cur>=pw[1]-1e-9){apply();stop();return}}raf2=requestAnimationFrame(step);
       };
       const play=()=>{{const pw=playWin(f);if(cur>=pw[1]-1e-9||cur<pw[0])cur=pw[0]}cam.x=cam.y=0;cam.rec=false;cam.t=performance.now();wrap.classList.add("playing");
         /* Beim Abspielen auf die laufende Position heranzoomen (nur wenn «Karte folgt» an ist und noch nicht herangezoomt wurde) */
-        if(fc.checked){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else if(view.z<3){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=4;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0;update()}}}catch(e){}}
+        if(fc.checked){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else if(view.z<3){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=4;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}catch(e){}}
         if(fc.checked&&!show3&&view.z>1){MAPPAD=W*.4;update()}ps._playing=true;pb.textContent="❚❚";pb.title="Pause";pb.setAttribute("aria-label","Pause");last=performance.now();raf2=requestAnimationFrame(step)};
       pb.onclick=()=>{if(ps._playing)stop();else play()};
       rs.onclick=()=>{stop();cur=playWin(f)[0];ps._hold=null;cks.forEach(a=>{a.hidden=true});sl.value=0;tl.textContent="";ps._clear()};
