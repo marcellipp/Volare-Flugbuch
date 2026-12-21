@@ -1748,7 +1748,7 @@ function mapSvg(pt,xc,th,view,full,ex,tb,bud){
   view=view||{z:1,vx:W/2,vy:H/2};const Z=view.z;
   const px=q=>+((ox+(X(q)-x0)*sc-view.vx)*Z+W/2).toFixed(1),py=q=>+((oy+(Y(q)-y0)*sc-view.vy)*Z+H/2).toFixed(1);
   const PD=MAPPAD,pp=(100*PD/W).toFixed(3)+"%";
-  let s=`<svg class="map${bud&&bud.length?" hb":""}" viewBox="${-PD} ${-PD} ${W+2*PD} ${H+2*PD}"${PD?` style="width:${(100*(W+2*PD)/W).toFixed(3)}%;margin:-${pp} 0 -${pp} -${pp}"`:""} role="img" aria-label="Flugweg von oben, Norden oben">`;
+  let s=`<svg class="map${bud&&bud.length?" hb":""}" viewBox="${-PD} ${-PD} ${W+2*PD} ${H+2*PD}"${PD?` style="width:${(100*(W+2*PD)/W).toFixed(3)}%;margin:-${pp}"`:""} role="img" aria-label="Flugweg von oben, Norden oben">`;
   if(MB!=="none"&&BASES[MB]){
     const inv=(sx,sy)=>[-(((sy-H/2)/Z+view.vy-oy)/sc+y0),(((sx-W/2)/Z+view.vx-ox)/sc+x0)/k],a=inv(-PD,-PD),b=inv(W+PD,H+PD);
     s+=tileLayer(MB,[a[0],a[1],b[0],b[1]],px,py,W,H,Z,sc,k);
