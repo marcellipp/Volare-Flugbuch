@@ -430,7 +430,6 @@ header{margin:0 0 10px;border-radius:0;border-width:0 0 1px}
 @media(min-width:821px){.mapfull+.player{max-width:calc(100% - 231px)}}
 .infob{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;margin:2px 4px 2px 0;border-radius:50%;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font:italic 700 .8rem Georgia,serif;line-height:1;cursor:pointer;vertical-align:middle}.ovl.pop-ed{align-items:flex-start;padding-top:10vh}
 .stsub{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px;padding-bottom:2px}.stsub button{flex:0 0 auto;padding:7px 14px;border-radius:999px;font-size:.85rem;white-space:nowrap}.stsub button.on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
-.tdbtn{margin-left:6px;padding:4px 9px;font-size:.78rem;white-space:nowrap}
 .infob{flex:none;box-sizing:border-box;padding:0!important;min-width:20px;min-height:20px;max-width:20px;max-height:20px;aspect-ratio:1/1;overflow:hidden}
 .infob:hover,.infob:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .infoh{display:none!important}
@@ -5213,25 +5212,30 @@ function renderGear(){
 }
 
 /* ---------- Info, Hinweise und Willkommens-Fenster ---------- */
-/* Handy: Eingabefelder in einem Popup bearbeiten (Tastatur verdeckt sonst den Eintrag) */
-(()=>{let lastEl=null,lastT=0;const SEL="#detail input,#detail textarea,#gear input,#gear textarea,#stats input,#stats textarea";
-document.addEventListener("focusin",e=>{const i=e.target;if(typeof mobQ==="undefined"||!mobQ.matches||!i||!i.matches||!i.matches(SEL))return;
-if(i.tagName==="INPUT"&&!["text","number","url","email","tel"].includes(i.type))return;
-if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".ovl,.player,.cockpit,.v3vs"))return;
+/* Handy: Eingabefelder (auch Datum mit "Heute"-Knopf) in einem Popup bearbeiten */
+(()=>{let lastEl=null,lastT=0;const SEL="#detail input,#detail textarea,#gear input,#gear textarea,#stats input,#stats textarea,.ovl input[type=date]";
+const pop=i=>{
 if(i===lastEl&&Date.now()-lastT<600)return;
 i.blur();
-const lab=(i.labels&&i.labels[0]?i.labels[0].firstChild&&i.labels[0].firstChild.textContent:"")||i.getAttribute("aria-label")||i.placeholder||"Eingabe";
+const isD=i.type==="date";
+const lab=(i.labels&&i.labels[0]?i.labels[0].firstChild&&i.labels[0].firstChild.textContent:"")||i.getAttribute("aria-label")||i.placeholder||(isD?"Datum":"Eingabe");
 const ov=el("div","ovl pop-ed"),box=el("div","dlg"),h=el("p","",String(lab).trim());h.style.fontWeight="600";h.style.marginBottom="10px";
-const ta=i.tagName==="TEXTAREA",f=el(ta?"textarea":"input");if(ta)f.rows=8;else{f.type=i.type==="number"?"number":"text";if(i.getAttribute("list"))f.setAttribute("list",i.getAttribute("list"));if(i.inputMode)f.inputMode=i.inputMode;if(i.step)f.step=i.step}
+const ta=i.tagName==="TEXTAREA",f=el(ta?"textarea":"input");if(ta)f.rows=8;else{f.type=isD?"date":i.type==="number"?"number":"text";if(i.getAttribute("list"))f.setAttribute("list",i.getAttribute("list"));if(i.inputMode)f.inputMode=i.inputMode;if(i.step)f.step=i.step}
 f.value=i.value;f.placeholder=i.placeholder||"";f.autocomplete="off";f.style.cssText="width:100%;box-sizing:border-box;font-size:16px";
 const row=el("div","dlgbtn"),no=el("button","","Abbrechen"),yes=el("button","yes","Fertig");no.type=yes.type="button";
 let fin=false;const close=ok=>{if(fin)return;fin=true;document.removeEventListener("keydown",kd);if(ok){i.value=f.value;i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}))}lastEl=i;lastT=Date.now();ov.remove()};
 const kd=ev=>{if(ev.key==="Escape")close(false)};document.addEventListener("keydown",kd);
 no.onclick=()=>close(false);yes.onclick=()=>close(true);ov.onclick=ev=>{if(ev.target===ov)close(false)};
 if(!ta)f.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();close(true)}});
-row.append(no,yes);box.append(h,f,row);ov.append(box);document.body.append(ov);setTimeout(()=>{try{f.focus();f.setSelectionRange&&f.type==="text"&&f.setSelectionRange(f.value.length,f.value.length)}catch(_){}},30)},true)})();
-/* "Heute"-Knopf neben jedem Datumsfeld */
-(()=>{const add=i=>{if(i.dataset.td||i.closest("[data-notd]"))return;i.dataset.td="1";const b=document.createElement("button");b.type="button";b.className="ghost sm tdbtn";b.textContent="Heute";b.title="Heutiges Datum eintragen";b.onclick=e=>{e.preventDefault();e.stopPropagation();i.value=isoLocal(Date.now());i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}))};i.insertAdjacentElement("afterend",b)};let q=0;const scan=()=>{q=0;document.querySelectorAll('input[type="date"]:not([data-td])').forEach(add)};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan)}).observe(document.documentElement,{childList:true,subtree:true});scan()})();
+if(isD){const td=el("button","","Heute");td.type="button";td.onclick=()=>{f.value=isoLocal(Date.now());close(true)};row.append(td)}
+row.append(no,yes);box.append(h,f,row);ov.append(box);document.body.append(ov);
+if(!isD)setTimeout(()=>{try{f.focus();f.type==="text"&&f.setSelectionRange(f.value.length,f.value.length)}catch(_){}},30)};
+const ok=i=>{if(typeof mobQ==="undefined"||!mobQ.matches||!i||!i.matches||!i.matches(SEL))return false;
+if(i.tagName==="INPUT"&&!["text","number","url","email","tel","date"].includes(i.type))return false;
+if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,.v3vs"))return false;
+if(i.closest(".ovl")&&i.type!=="date")return false;return true};
+document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
+document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
 const APP_VERSION="11.2",INFO_V="21.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
