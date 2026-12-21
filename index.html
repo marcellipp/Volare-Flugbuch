@@ -2441,7 +2441,7 @@ function renderDetail(){
   wxBlock(f,WX,fr=>{if(ps&&ps._show)ps._show(fr)});
   }
   const fl=el("div","fields");
-  const mk=(lab,key,tag)=>{const w=el("div");const l=el("label","",lab);const i=el(tag==="ta"?"textarea":"input");if(tag!=="ta")i.type="text";else i.rows=3;i.value=key==="gl"?gname(f):(f[key]||"");i.id="f_"+key;if(tag!=="ta")setList(i,key);if(key==="gl"&&f.glider)i.placeholder=f.glider;l.htmlFor=i.id;i.onchange=()=>{if(key==="gl"){const sp=splitGlider(i.value);f.brand=sp[0];f.gtype=sp[1];if(f.gid){delete f.gid;const gs=document.getElementById("f_gid");if(gs)gs.value=""}}else f[key]=i.value;if(key==="site"){f.siteAuto=false;const x=sites.find(y=>y.name===f.site.trim());if(x&&x.country&&!f.country){f.country=x.country;const ci=document.getElementById("f_country");if(ci)ci.value=f.country}}touch(f);if((key==="site"||key==="country")&&f.site&&f.site.trim()&&f.pt){addSite(f.site,f.pt[0][0],f.pt[0][1],f.country);const sx=sites.find(y=>y.name===f.site.trim()&&hav(y,{la:f.pt[0][0],lo:f.pt[0][1]})<300),n=applySites()+(sx?renameNear(sx,f.id):0);renderSites();fillCountries(true);if(n)$("#msg").textContent=n+" weitere Flüge vom selben Startplatz zugeordnet."}renderList();if(key==="site"||key==="country")updNavTitle(f)};w.append(l,i);return w};
+  const mk=(lab,key,tag)=>{const w=el("div");const l=el("label","",lab);const i=el(tag==="ta"?"textarea":"input");if(tag!=="ta")i.type="text";else i.rows=3;i.value=key==="gl"?gname(f):(f[key]||"");i.id="f_"+key;if(tag!=="ta")setList(i,key);if(key==="gl"&&f.glider)i.placeholder=f.glider;l.htmlFor=i.id;i.onchange=()=>{if(key==="gl"){const sp=splitGlider(i.value);f.brand=sp[0];f.gtype=sp[1];if(f.gid){delete f.gid;const gs=document.getElementById("f_gid");if(gs)gs.value=""}}else if(key==="country"){const cv=cName(String(i.value).trim());f.country=cv;i.value=cv;f.countryAuto=false;if(!cv)delete f.country;const rw=document.querySelector(".siterow");if(rw){const o=rw.querySelector(".flr");if(o)o.remove();const fg=cv?flag(cv):null;if(fg){fg.classList.add("flr");rw.append(fg)}}}else f[key]=i.value;if(key==="site"){f.siteAuto=false;const x=sites.find(y=>y.name===f.site.trim());if(x&&x.country&&!f.country){f.country=x.country;const ci=document.getElementById("f_country");if(ci)ci.value=f.country}}touch(f);if((key==="site"||key==="country")&&f.site&&f.site.trim()&&f.pt){addSite(f.site,f.pt[0][0],f.pt[0][1],f.country);const sx=sites.find(y=>y.name===f.site.trim()&&hav(y,{la:f.pt[0][0],lo:f.pt[0][1]})<300),n=applySites()+(sx?renameNear(sx,f.id):0);renderSites();fillCountries(true);if(n)$("#msg").textContent=n+" weitere Flüge vom selben Startplatz zugeordnet."}renderList();if(key==="site"||key==="country")updNavTitle(f)};w.append(l,i);return w};
   const sw=mk("Startplatz","site");
   {const si0=sw.querySelector("input"),rw=el("div","siterow");si0.parentNode.insertBefore(rw,si0);rw.append(si0);const fg=f.country?flag(f.country):null;if(fg){fg.classList.add("flr");rw.append(fg)}}
   if(f.site&&f.siteAuto){const h=el("span","hint"," (automatisch erkannt)"),si=sw.querySelector("input");sw.querySelector("label").append(h);si.addEventListener("change",()=>h.remove())}
@@ -2472,7 +2472,7 @@ function renderDetail(){
     q.addEventListener("change",drawI);drawI();
     w.append(l,q,inf);return[w,tw];
   })();
-  const cL=el("div","fcol"),cR=el("div","fcol");cL.append(sw);if(f.foreign){const cb=el("button","ghost sm","Startplatz & Land prüfen");cb.type="button";cb.style.marginTop="6px";cb.onclick=async()=>{cb.disabled=true;try{if(!f.site)await autoSites(true);if(!f.country)await fillCountries(true)}finally{cb.disabled=false}if(fgMode){renderList();renderDetail()}};cL.append(cb)}cR.append(...(f.foreign?[mk("Pilot","fpilot")]:glw));fl.append(cL,cR);D.append(fl);if(!f.foreign){const tbk=el("div","tblock");
+  const cL=el("div","fcol"),cR=el("div","fcol");cL.append(sw);cL.append(mk("Land","country"));if(f.foreign){const cb=el("button","ghost sm","Startplatz & Land prüfen");cb.type="button";cb.style.marginTop="6px";cb.onclick=async()=>{cb.disabled=true;try{if(!f.site)await autoSites(true);if(!f.country)await fillCountries(true)}finally{cb.disabled=false}if(fgMode){renderList();renderDetail()}};cL.append(cb)}cR.append(...(f.foreign?[mk("Pilot","fpilot")]:glw));fl.append(cL,cR);D.append(fl);if(!f.foreign){const tbk=el("div","tblock");
   const trow=el("div","tandemrow"),cb=el("input"),tl=el("label","","Tandemflug");
   cb.type="checkbox";cb.id="f_tandem";cb.checked=!!f.tandem;tl.htmlFor="f_tandem";trow.append(cb,tl);tbk.append(el("label","","Tandem"),trow);
   const gw=mk("Gast","guest");gw.className="guestw";gw.hidden=!f.tandem;tbk.append(gw);
@@ -5193,7 +5193,7 @@ function renderGear(){
 }
 
 /* ---------- Info, Hinweise und Willkommens-Fenster ---------- */
-const APP_VERSION="11.1",INFO_V="12.12.2026";
+const APP_VERSION="11.2",INFO_V="21.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
   "Pilotenansicht mit Verfolger-Kamera, Vario-Fenster und eigenem Dummy-Schirm in Rot und Grün",
