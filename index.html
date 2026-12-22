@@ -553,6 +553,9 @@ summary.wxsum h3{margin:0;font-size:.95rem;font-weight:600}
 .gtile b{font-size:1.3rem}.gtile .gico{width:30px!important;height:30px!important}
 .msel{flex-wrap:wrap;gap:4px 8px}.msel input[type=range]{width:auto;flex:1 1 90px;min-width:70px}
 .maptb{gap:6px 12px}
+.st.gk th:nth-child(n+4),.st.gk td:nth-child(n+4){display:none}.st.gk .gout{display:none}.st.gk td:first-child{overflow-wrap:anywhere}
+.gkenn .kv b{font-size:.95rem;font-weight:600;font-family:inherit}.gkenn .kv span{font-size:.8rem}
+.gkenn h4.gkh{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600;color:var(--ink)}
 .igcb.igcd svg{width:28px;height:28px}.igcb.igcd{margin:0 6px 0 0}#detail button.danger{font-size:.72rem;padding:5px 10px;margin-top:6px}
 .importbar{display:flex;flex-wrap:nowrap;gap:5px;align-items:center}.importbar button{flex:0 0 auto;min-width:0;white-space:nowrap;font-size:10.5px;padding:7px 7px;letter-spacing:-.1px}.importbar .linkbtn{margin:0}
 .allmap .mapwrap{touch-action:none}
@@ -3517,13 +3520,14 @@ function gKennBody(g,fl,pre){
 function gKennTable(items){
   const w=el("div","tw"),mx=Math.max(1,...items.map(x=>x.fl.length));
   const draw=()=>{
-    w.textContent="";const t=el("table","st"),hd=el("thead"),{hr,st}=sortHead("gKenn",["","Flüge","Flugzeit","Gleitzahl (ca.)","Trimm (ca.)"],draw,1,-1);hd.append(hr);t.append(hd);
+    w.textContent="";const t=el("table","st gk"),hd=el("thead"),{hr,st}=sortHead("gKenn",["","Flüge","Flugzeit","Gleitzahl (ca.)","Trimm (ca.)"],draw,1,-1);hd.append(hr);t.append(hd);
     const val=x=>[gTitle(x.g),x.fl.length,x.fl.reduce((a,f)=>a+f.dur,0)+x.pre,(gGlide(x.fl)||{ratio:0}).ratio,(gGlide(x.fl)||{trim:0}).trim][st.c],bd=el("tbody");
     items.slice().sort((a,b)=>cmpV(val(a),val(b))*st.d||b.fl.length-a.fl.length).forEach(x=>{
       const g=x.g,ok="gKenn|"+g.id,isO=openG.has(ok),tr=el("tr","lnk"),b=el("td","num"),bar=el("span","sb");
       bar.style.width=Math.max(3,x.fl.length/mx*70)+"px";bar.title=x.fl.length+" Flüge";
       b.append(bar,el("span","bn",String(x.fl.length)));
-      tr.append(el("td","",(isO?"▾ ":"▸ ")+gTitle(g)+(g.size?" "+g.size:"")+(g.out?" (ausser Betrieb)":"")),b,el("td","num",hrs(x.fl.reduce((a,f)=>a+f.dur,0)+x.pre)),el("td","num",(gGlide(x.fl)?"ca. "+dec(gGlide(x.fl).ratio,1):"–")),el("td","num",(gGlide(x.fl)?"ca. "+gGlide(x.fl).trim+" km/h":"–")));
+      const nt=el("td","",(isO?"▾ ":"▸ ")+gTitle(g)+(g.size?" "+g.size:""));if(g.out)nt.append(el("span","gout"," (ausser Betrieb)"));
+      tr.append(nt,b,el("td","num",hrs(x.fl.reduce((a,f)=>a+f.dur,0)+x.pre)),el("td","num",(gGlide(x.fl)?"ca. "+dec(gGlide(x.fl).ratio,1):"–")),el("td","num",(gGlide(x.fl)?"ca. "+gGlide(x.fl).trim+" km/h":"–")));
       tr.tabIndex=0;tr.setAttribute("aria-expanded",isO);tr.title=isO?"Kennzahlen ausblenden":"Kennzahlen zeigen";
       const tgl=()=>{if(openG.has(ok))openG.delete(ok);else openG.add(ok);draw()};tr.onclick=tgl;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tgl()}};
       bd.append(tr);
