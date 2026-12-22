@@ -118,7 +118,7 @@ svg text{fill:var(--muted);font-size:var(--ts,11px);font-family:inherit}
 .clg{display:inline-block;width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#19328c 0%,#5ab4eb 25%,#3caa50 50%,#fad732 65%,#f58c1e 80%,#e12d28 90%,#8c28aa 100%);align-self:center}
 .fnav .fvb{flex:none;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;padding:0 18px;font-size:1.35rem;color:var(--muted);cursor:pointer}.fnav .fvb:hover{background:var(--sel)}.fnav .fvb.on{color:#e8b400}
 .sg{fill:none;stroke-width:2.4;stroke-linecap:round}
-.map .sg{stroke-width:2.5}.map .sgh{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;opacity:.85}
+.map .sg{stroke-width:2.5}.map .sgh{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .sg.u{stroke:var(--up)}.sg.d{stroke:var(--down)}.sg.f{stroke:var(--flat)}.sg.s{stroke:var(--spd)}
 .area{fill:var(--accent);opacity:.1}
 .pth{fill:none;stroke:var(--hl);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
@@ -1757,17 +1757,17 @@ function mapSvg(pt,xc,th,view,full,ex,tb,bud){
   /* Detailgrad: nur sichtbarer Bereich, Punkte enger als ca. 1,5 Pixel werden zusammengefasst; mit Original-IGC volle Auflösung */
   const trk=full||pt,N=trk.length,PP=new Array(N),inn=new Uint8Array(N);
   for(let i=0;i<N;i++){const x=px(trk[i]),y=py(trk[i]);PP[i]=[x,y];inn[i]=x>-30-PD&&x<W+30+PD&&y>-30-PD&&y<H+30+PD?1:0}
-  let last=-1,sv=0,sn=0,cnt=0,sgs="",cas="";
+  let last=-1,sv=0,sn=0,cnt=0,sgs="",hd="",hs=[],hprev=-2;
   for(let i=0;i<N;i++){
     if(!(inn[i]||(i>0&&inn[i-1])||(i<N-1&&inn[i+1]))){last=-1;continue}
     if(last<0){last=i;sv=0;sn=0;cnt++;continue}
     sv+=trk[i][2];sn++;
     const dx=PP[i][0]-PP[last][0],dy=PP[i][1]-PP[last][1],endRun=i===N-1||!(inn[i]||inn[i+1]||(i<N-2&&inn[i+2]));
-    if(dx*dx+dy*dy>=0.4||endRun){const v=sv/sn,c=v>0.5?"u":v<-1.5?"d":"f";{const co=`x1="${PP[last][0]}" y1="${PP[last][1]}" x2="${PP[i][0]}" y2="${PP[i][1]}"`;sgs+=`<line class="sg ${c}" data-i="${i}" data-v="${v.toFixed(2)}" ${co}/>`;cas+=`<line class="sgh" data-i="${i}" ${co}/>`}last=i;sv=0;sn=0;cnt++}
+    if(dx*dx+dy*dy>=0.4||endRun){const v=sv/sn,c=v>0.5?"u":v<-1.5?"d":"f";{const co=`x1="${PP[last][0]}" y1="${PP[last][1]}" x2="${PP[i][0]}" y2="${PP[i][1]}"`;sgs+=`<line class="sg ${c}" data-i="${i}" data-v="${v.toFixed(2)}" ${co}/>`;const hp=(last!==hprev?"M"+PP[last][0]+","+PP[last][1]:"")+"L"+PP[i][0]+","+PP[i][1];hd+=hp;hs.push([i,0,0,0,0,hp]);hprev=i}last=i;sv=0;sn=0;cnt++}
   }
   if(bud)bud.forEach((b,bi)=>{if(b.pt.length>1){const d=a=>"M"+a.map(q=>px(q)+","+py(q)).join(" L");s+=`<path class="bud" data-bi="${bi}" data-bs="a" style="stroke:${b.col}" d="${d(b.pt)}"/><path class="bud" data-bi="${bi}" data-bs="b" style="stroke:${b.col}" d="${d(b.pt.slice(b.k0,b.k1+1))}"/>`}});
-  s+=cas+sgs;
-  mapStat={n:cnt,full:!!full};mapLast={PP,N,trk,px,py,sc};
+  s+=(hd?`<path class="sgh" d="${hd}"/>`:"")+sgs;
+  mapStat={n:cnt,full:!!full};mapLast={PP,N,trk,px,py,sc,hs};
   if(tb)tb.forEach(g=>{if(g.pts.length<2)return;const d="M"+g.pts.map(q=>px(q)+","+py(q)).join(" L");s+=`<path class="tbh" d="${d}"/><path class="tbl s${g.lvl}" d="${d}"/>`});
   if(th)s+=thermalOverlay(th,px,py);
   if(ex)ex.forEach((e,k)=>{const x=px(e.p),y=py(e.p),r=x>W-170,dy=(k-(ex.length-1)/2)*15;s+=`<circle class="exm ${e.c}" cx="${x}" cy="${y}" r="7"/><text class="exl" x="${r?x-12:x+12}" y="${y+4+dy}"${r?' text-anchor="end"':''}>${e.t}</text>`});
@@ -2286,7 +2286,7 @@ function renderDetail(){
           while(k<Ls.length&&+Ls[k].dataset.i<=ci){Ls[k].style.stroke=climbCol(svg._sm[+Ls[k].dataset.i]);k++}
           while(k>0&&+Ls[k-1].dataset.i>ci){k--;Ls[k].style.stroke="#9aa0a6"}
           svg._ck=k}}
-      {const fc=hideFut&&ps._playing&&hf!=null&&mapLast.N>0;if(fc||svg._cut){const lim=fc?Math.round(hf*(mapLast.N-1)):1e9;svg.querySelectorAll("line.sg,line.sgh").forEach(e=>{e.style.display=+e.dataset.i>lim?"none":""});svg._cut=fc}}
+      {const fc=hideFut&&ps._playing&&hf!=null&&mapLast.N>0;if(fc||svg._cut){const lim=fc?Math.round(hf*(mapLast.N-1)):1e9;svg.querySelectorAll("line.sg").forEach(e=>{e.style.display=+e.dataset.i>lim?"none":""});const hp=svg.querySelector("path.sgh");if(hp&&mapLast.hs){if(!hp._full)hp._full=hp.getAttribute("d");if(hp._lim!==lim){hp._lim=lim;if(!fc)hp.setAttribute("d",hp._full);else{const Hs=mapLast.hs;let o="";for(let k=0;k<Hs.length&&Hs[k][0]<=lim;k++)o+=Hs[k][5];hp.setAttribute("d",o)}}}svg._cut=fc}}
       if(hf==null||!mapLast.N||isDash())return;
       const i=Math.round(hf*(mapLast.N-1)),q=qAt(hf);if(!q)return;
       if(false&&ps._hold!=null&&i>0){const st=Math.max(1,Math.ceil(i/400)),pts=[];for(let k=0;k<=i;k+=st)pts.push(mapLast.PP[k][0].toFixed(1)+","+mapLast.PP[k][1].toFixed(1));pts.push(q[0].toFixed(1)+","+q[1].toFixed(1));const tr=mkS("path","hvtr");tr.setAttribute("d","M"+pts.join(" L"));svg.append(tr)}
