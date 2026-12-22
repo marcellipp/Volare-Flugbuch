@@ -2263,8 +2263,8 @@ function renderDetail(){
     let svg=draw(),raf=0;
     const qAt=fr=>{const N=mapLast.N,PP=mapLast.PP;if(!N)return null;const fi=Math.max(0,Math.min(N-1,fr*(N-1))),i0=Math.floor(fi),i1=Math.min(N-1,i0+1),u=fi-i0,a=PP[i0],b=PP[i1];return a&&b?[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]:a||null};
     const info=()=>{st.textContent="Zoom ×"+dec(view.z,view.z<10?1:0)+" · "+mapStat.n+" Punkte dargestellt"+(rawT?" (volle Auflösung aus der Original-IGC)":full?" (gespeicherte Detailspur, bis 1500 Punkte)":" (gespeicherte Spur)")+(LANDFAIL.has(f.id)&&!f.landG?" · Landeort nicht abrufbar (Internet nötig)":"")};
-    const cam={x:0,y:0,rec:false,t:0};let pend=null;const cancelPend=()=>{if(pend){clearTimeout(pend.t);pend.n.remove();pend=null}};
-    const update=()=>{cancelPend();if(cam.x||cam.y){view.vx+=cam.x/view.z;view.vy+=cam.y/view.z;cam.x=cam.y=0;cam.rec=false;clamp()}const n=draw();svg.replaceWith(n);svg=n;wrap.classList.toggle("zoomed",view.z>1);info();watchT();mmark();pmark()};
+    const cam={x:0,y:0,rec:false,t:0};
+    const update=()=>{if(cam.x||cam.y){view.vx+=cam.x/view.z;view.vy+=cam.y/view.z;cam.x=cam.y=0;cam.rec=false;clamp()}const n=draw();svg.replaceWith(n);svg=n;wrap.classList.toggle("zoomed",view.z>1);info();watchT();mmark();pmark()};
     const watchT=()=>{if(mapBase==="none")tm.hidden=true;tileWatch(svg,()=>{tm.textContent="Die Hintergrundkarte konnte nicht geladen werden. In der Online-Ansicht werden fremde Kartenserver blockiert; in der lokalen Datei funktioniert sie.";tm.hidden=false})};
     let show3=false;try{show3=localStorage.getItem("fb_v3")==="1"}catch(e){}
     if(isDash())show3=false;
@@ -2396,33 +2396,13 @@ function renderDetail(){
       let cur=playWin(f)[0],last=0,raf2=0;
       /* qAt siehe oben */
       const qAt2=fr=>{const N=mapLast.N,PP=mapLast.PP;if(!N)return null;const fi=Math.max(0,Math.min(N-1,fr*(N-1))),i0=Math.floor(fi),i1=Math.min(N-1,i0+1),u=fi-i0,a=PP[i0],b=PP[i1];return a&&b?[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]:a||null};
-      /* Neuaufbau der Karte beim Abspielen unsichtbar: neue Karte im Hintergrund zeichnen, Kacheln laden lassen, dann austauschen */
-      const softBuild=()=>{
-        const sv={x:view.vx,y:view.vy},oldML=mapLast,c0={x:cam.x,y:cam.y};
-        view.vx+=c0.x/view.z;view.vy+=c0.y/view.z;clamp();
-        const nv={x:view.vx,y:view.vy},ce={x:(nv.x-sv.x)*view.z,y:(nv.y-sv.y)*view.z};
-        let n;try{n=draw()}finally{view.vx=sv.x;view.vy=sv.y}
-        const nML=mapLast;mapLast=oldML;
-        const tr=svg.style.transform;svg.style.transform="";const r=svg.getBoundingClientRect(),w=wrap.getBoundingClientRect();svg.style.transform=tr;
-        n._st=n.getAttribute("style")||"";
-        n.setAttribute("style",n._st+";position:absolute;visibility:hidden;margin:0;left:"+(r.left-w.left-wrap.clientLeft)+"px;top:"+(r.top-w.top-wrap.clientTop)+"px");
-        wrap.append(n);
-        const tok={n,t:0,fin:false};pend=tok;
-        const fin=()=>{if(tok.fin)return;tok.fin=true;clearTimeout(tok.t);requestAnimationFrame(()=>{
-          if(pend!==tok||!ps._playing){if(pend===tok){n.remove();pend=null}return}
-          pend=null;view.vx=nv.x;view.vy=nv.y;mapLast=nML;n.setAttribute("style",n._st);svg.replaceWith(n);svg=n;cam.x-=ce.x;cam.y-=ce.y;
-          wrap.classList.toggle("zoomed",view.z>1);info();watchT();mmark();pmark();follow()})};
-        const im=[...n.querySelectorAll("image.tl")];let left=im.length;
-        im.forEach(i=>{const d=()=>{if(--left<=0)fin()};i.addEventListener("load",d,{once:true});i.addEventListener("error",d,{once:true})});
-        tok.t=setTimeout(fin,900);if(!left)fin()};
       const follow=()=>{
         if(show3&&v3.pilot&&v3.pilot()){v3.draw();return}if(!fc.checked)return;if(show3){v3.follow(Math.max(0,Math.min(1,cur)));return}if(view.z<1||!mapLast.N)return;
         let q=qAt(cur);if(!q)return;
         if(cur<0||cur>1){const T=f.ts+cur*f.dur*1000;for(const b of budVis(f)){const a=budAt(b,T);if(a){q=[mapLast.px([a.la,a.lo]),mapLast.py([a.la,a.lo])];break}}}
         /* Karte steht still; die Marke darf sich im Spielraum frei bewegen. Erst am Rand gleitet die Karte ruhig nach. Neu aufgebaut wird nur selten */
         const far=MAPPAD&&(Math.abs(q[0]-W/2)>MAPPAD*.75||Math.abs(q[1]-H/2)>MAPPAD*.75);
-        if(!MAPPAD||far||Math.abs(cam.x)>MAPPAD*.88||Math.abs(cam.y)>MAPPAD*.88){if(!MAPPAD)MAPPAD=W*.4;if(far){cam.x=q[0]-W/2;cam.y=q[1]-H/2}update();q=qAt(cur);if(!q)return}
-        else if(!pend&&performance.now()-(ps._sbT||0)>1500&&(Math.abs(cam.x)>MAPPAD*.62||Math.abs(cam.y)>MAPPAD*.62)){ps._sbT=performance.now();window.__sb=(window.__sb||0)+1;softBuild()}
+        if(!MAPPAD||far||Math.abs(cam.x)>MAPPAD*.7||Math.abs(cam.y)>MAPPAD*.7){if(!MAPPAD)MAPPAD=W*.4;if(far){cam.x=q[0]-W/2;cam.y=q[1]-H/2}update();q=qAt(cur);if(!q)return}
         const P=MAPPAD,now=performance.now();cam.t=now;
         /* Kamera = Mittelwert der Position über etwa einen Thermikkreis (±12 s Flugzeit): Kreise lassen die Karte nicht zittern, im Geradeausflug keine Verzögerung */
         let tx=q[0],ty=q[1];
@@ -2437,7 +2417,7 @@ function renderDetail(){
       const apply=()=>{const c=Math.max(0,Math.min(1,cur)),pw=playWin(f);ps._hold=c;ps._holdU=cur;ckUpd(c);ps._show(c,cur);sl.value=Math.round((cur-pw[0])/(pw[1]-pw[0])*1000);tl.textContent=(cur<0?"−"+fDur(-cur*f.dur):cur>1?"+"+fDur((cur-1)*f.dur):fDur(cur*f.dur))+" / "+fDur(f.dur);if(ps._playing||show3)follow();else ctr()};
       /* Marke beim Spulen/Anhalten (Regler, Stopp, +30 s) in die Kartenmitte holen */
       const ctr=()=>{if(ctr._r)return;ctr._r=requestAnimationFrame(()=>{ctr._r=0;if(ps._playing||show3||!fc.checked||view.z<1||!mapLast.N)return;const q=qAt(Math.max(0,Math.min(1,cur)));if(!q)return;const dx=q[0]-W/2,dy=q[1]-H/2;if(Math.abs(dx)<W*.02&&Math.abs(dy)<H*.02)return;MAPPAD=0;cam.x=dx;cam.y=dy;update()})};
-      const stop=()=>{cancelPend();{const had=MAPPAD>0||cam.x||cam.y||svg.style.transform;/* beim Anhalten Karte auf die Marke zentrieren */if(MAPPAD&&!show3&&fc.checked&&view.z>=1&&mapLast.N){const q=qAt(cur);if(q){cam.x=q[0]-W/2;cam.y=q[1]-H/2}}MAPPAD=0;wrap.classList.remove("playing");if(had)update()}ps._playing=false;if(show3&&v3.draw)setTimeout(v3.draw,0);cancelAnimationFrame(raf2);raf2=0;if(typeof mmark==="function")mmark();pb.textContent="▶";pb.title="Flug abspielen";pb.setAttribute("aria-label","Flug abspielen")};
+      const stop=()=>{{const had=MAPPAD>0||cam.x||cam.y||svg.style.transform;/* beim Anhalten Karte auf die Marke zentrieren */if(MAPPAD&&!show3&&fc.checked&&view.z>=1&&mapLast.N){const q=qAt(cur);if(q){cam.x=q[0]-W/2;cam.y=q[1]-H/2}}MAPPAD=0;wrap.classList.remove("playing");if(had)update()}ps._playing=false;if(show3&&v3.draw)setTimeout(v3.draw,0);cancelAnimationFrame(raf2);raf2=0;if(typeof mmark==="function")mmark();pb.textContent="▶";pb.title="Flug abspielen";pb.setAttribute("aria-label","Flug abspielen")};
       const step=ts=>{
         if(!ps.isConnected){stop();return}
         const dt=Math.min(.25,(ts-last)/1000);last=ts;{const pw=playWin(f);cur=Math.min(pw[1],cur+dt*spd/f.dur);const slow=mobQ.matches&&ts-(ps._ap||0)<30&&cur<pw[1]-1e-9;if(!slow){ps._ap=ts;apply()}
