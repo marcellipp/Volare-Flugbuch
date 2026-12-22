@@ -554,8 +554,16 @@ summary.wxsum h3{margin:0;font-size:.95rem;font-weight:600}
 .msel{flex-wrap:wrap;gap:4px 8px}.msel input[type=range]{width:auto;flex:1 1 90px;min-width:70px}
 .maptb{gap:6px 12px}
 .st.gk th:nth-child(n+4),.st.gk td:nth-child(n+4){display:none}.st.gk .gout{display:none}.st.gk td:first-child{overflow-wrap:anywhere}
-.gkenn .kv b{font-size:.95rem;font-weight:600;font-family:inherit}.gkenn .kv span{font-size:.8rem}
-.gkenn h4.gkh{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600;color:var(--ink)}
+.gkenn{margin:4px 0 6px 0;padding:0 14px}
+.gkenn .kv,.gkenn .kv.rec{grid-template-columns:1fr;gap:0;margin:0 0 6px}
+.gkenn .kv div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.gkenn .kv b{grid-column:2;grid-row:1;font-size:.95rem;font-weight:600;font-family:inherit;text-align:right}
+.gkenn .kv span{grid-column:1;grid-row:1;font-size:.85rem;color:var(--muted)}
+.gkenn .kv div.chk{grid-template-columns:1fr}.gkenn .kv .chk b{grid-column:1;grid-row:2;text-align:left;font-weight:500;font-size:.9rem}
+.gkenn .kv .chk b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:7px}.gkenn .kv .chk.ok b::before{background:#3d8b5f}.gkenn .kv .chk.bad b::before{background:#c0392b}
+.gkenn .kv.rec b{color:var(--accent)}
+.gkenn .gglide{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.gkenn .gglide h4{flex:none}.gkenn .gglide .kv{flex:0 0 100%}
+.gkenn h4.gkh{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600;color:var(--ink);margin:16px 0 4px}
 .igcb.igcd svg{width:28px;height:28px}.igcb.igcd{margin:0 6px 0 0}#detail button.danger{font-size:.72rem;padding:5px 10px;margin-top:6px}
 .importbar{display:flex;flex-wrap:nowrap;gap:5px;align-items:center}.importbar button{flex:0 0 auto;min-width:0;white-space:nowrap;font-size:10.5px;padding:7px 7px;letter-spacing:-.1px}.importbar .linkbtn{margin:0}
 .allmap .mapwrap{touch-action:none}
@@ -3494,7 +3502,7 @@ function gKennBody(g,fl,pre){
   const box=el("div","gkenn"),tot=fl.reduce((a,f)=>a+f.dur,0),gain=fl.reduce((a,f)=>a+(f.gain||0),0);
   const cl=fl.filter(f=>f.cl&&f.dur>0),clS=cl.reduce((a,f)=>a+f.cl[0]+f.cl[1],0),clD=cl.reduce((a,f)=>a+f.dur,0),mx=fl.reduce((m,f)=>Math.max(m,dsc(f)),0);
   const kv=el("div","kv");
-  [["Flüge",String(fl.length)],["Flugzeit",fDur(tot)],...(pre?[["Gesamt inkl. früherer Stunden",fDur(tot+pre)]]:[]),["Ø Flugdauer",fl.length?fDur(tot/fl.length):"–"],["XC-Distanz gesamt",km(fl.reduce((a,f)=>a+(f.xc?f.xc.km*1000:0),0))],["Längste Strecke",mx?km(mx):"–"],["Thermikkreisen",clD?Math.round(clS/clD*100)+" % der Flugzeit":"–"],["Check-Status",g.out?"ausser Betrieb":gStat(g).t]].forEach(([l,v])=>{const d=el("div");d.append(el("b","",v),el("span","",l));kv.append(d)});
+  [["Flüge",String(fl.length)],["Flugzeit",fDur(tot)],...(pre?[["Gesamt inkl. früherer Stunden",fDur(tot+pre)]]:[]),["Ø Flugdauer",fl.length?fDur(tot/fl.length):"–"],["XC-Distanz gesamt",km(fl.reduce((a,f)=>a+(f.xc?f.xc.km*1000:0),0))],["Längste Strecke",mx?km(mx):"–"],["Thermikkreisen",clD?Math.round(clS/clD*100)+" % der Flugzeit":"–"],["Check-Status",g.out?"ausser Betrieb":gStat(g).t]].forEach(([l,v])=>{const d=el("div");if(l==="Check-Status"){const sx=g.out?{ok:null}:gStat(g);d.className="chk "+(sx.ok===true?"ok":sx.ok===false?"bad":"")}d.append(el("b","",v),el("span","",l));kv.append(d)});
   box.append(kv);
   box.append(gGlideKv(fl));
   {const R=fl.filter(f=>!excl(f)&&!f.manual);
