@@ -4630,6 +4630,7 @@ function make3D(f,o){
     hdgC.set(d.X,r);return r};
   /* geglättete Position: Mittel über +-15 s Flugzeit, stetig (Integral der linear verbundenen Punkte), damit die Kamera nicht von Punkt zu Punkt springt */
   const posC=new WeakMap();
+  const smW=()=>Math.max(.5,Math.min(12,(o.spd?o.spd():1)*.4));
   const posSm=(d,fr,ws)=>{
     let r=posC.get(d.X);const N=d.N;
     if(!r){const mk=A=>{const C=new Float64Array(N);for(let i=0;i<N-1;i++)C[i+1]=C[i]+(A[i]+A[i+1])/2;return C};r={X:mk(d.X),Y:mk(d.Y),Z:mk(d.Z)};posC.set(d.X,r)}
@@ -4872,7 +4873,9 @@ function make3D(f,o){
     if(d.B&&hf!=null&&o.t0!=null)for(const b of d.B){const a=budAt(b.src,o.t0+(o.uf?o.uf():hf)*o.tdur*1000);if(!a)continue;const q=pr((a.lo-d.lo0)*d.kx,(a.la-d.la0)*d.ky,a.a+b.adj(Math.max(0,Math.min(1,(o.t0+(o.uf?o.uf():hf)*o.tdur*1000-b.src.ts)/Math.max(1,(b.src.dur||f.dur)*1000)))));c.beginPath();c.arc(q[0],q[1],6,0,7);c.fillStyle=b.col;c.fill();c.strokeStyle=surf;c.lineWidth=2.5;c.stroke();lab(b.name,q[0]+9,q[1]+4)}
     /* Marke */
     if(i0>=0){
-      const LI=A=>A[i0]+(A[j1]-A[i0])*tf,q=[qx,qy],g=pr(LI(d.X),LI(d.Y),d.G?LI(d.G):d.base);
+      const LI=A=>A[i0]+(A[j1]-A[i0])*tf;let q=[qx,qy],g=pr(LI(d.X),LI(d.Y),d.G?LI(d.G):d.base);
+      /* beim Abspielen: Marke auf geglätteter Bahn (Fenster wächst mit der Geschwindigkeit), damit GPS-Rauschen und Kreise sie nicht zittern lassen */
+      if(!inPil&&o.playing&&o.playing()&&hf!=null&&d.N>2){const sm=posSm(d,hf,smW());q=pr(sm[0],sm[1],sm[2]);g=pr(sm[0],sm[1],d.G?LI(d.G):d.base)}
       c.setLineDash([4,4]);c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(g[0],g[1]);c.strokeStyle=d.TT?surf:ink;c.globalAlpha=.8;c.lineWidth=1.6;c.stroke();c.setLineDash([]);c.globalAlpha=1;
       c.beginPath();c.arc(g[0],g[1],3,0,7);c.fillStyle=d.TT?surf:ink;c.fill();
       if(vis&&!vis[i0])c.globalAlpha=.35;c.beginPath();c.arc(q[0],q[1],8,0,7);c.fillStyle=surf;c.fill();c.lineWidth=3.2;c.strokeStyle=acc;c.stroke();c.globalAlpha=1;
@@ -4898,8 +4901,12 @@ function make3D(f,o){
   const unfocus=()=>{if(az&&st.zoom===az.zoom&&st.px===az.px&&st.py===az.py){st.zoom=1;st.px=0;st.py=0;az=null;later()}};
   /* beim Abspielen: Marke im Bild halten, sobald hineingezoomt wurde */
   /* Blickpunkt gleitet sanft zur laufenden Marke */
-  const follow=fr=>{const d=prep();if(!d||!d.N)return;norm();const qf=Math.max(0,Math.min(d.N-1,fr*(d.N-1))),i=Math.floor(qf),j=Math.min(d.N-1,i+1),tt=qf-i,X=d.X[i]+(d.X[j]-d.X[i])*tt,Y=d.Y[i]+(d.Y[j]-d.Y[i])*tt,ex=X-d.cx-st.tx,ey=Y-d.cy-st.ty;
-    const ez=d.Z[i]+(d.Z[j]-d.Z[i])*tt-d.cz-st.tz;if(Math.abs(ex)+Math.abs(ey)+Math.abs(ez)<.5)return;st.tx+=ex*.09;st.ty+=ey*.09;st.tz+=ez*.09;{const span=Math.max(300,d.z1-d.base);zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}later()};
+  let folT=0;
+  const follow=fr=>{const d=prep();if(!d||!d.N)return;norm();const qf=Math.max(0,Math.min(d.N-1,fr*(d.N-1))),i=Math.floor(qf),j=Math.min(d.N-1,i+1),tt=qf-i;
+    /* Ziel = geglättete Position wie bei der Marke; Nachführen zeitbasiert (unabhängig von der Bildrate) */
+    const pl=!!(o.playing&&o.playing()),now=performance.now(),dt=Math.min(.1,Math.max(.005,(now-folT)/1000));folT=now;
+    const sm=pl&&d.N>2?posSm(d,fr,smW()):null,X=sm?sm[0]:d.X[i]+(d.X[j]-d.X[i])*tt,Y=sm?sm[1]:d.Y[i]+(d.Y[j]-d.Y[i])*tt,Z=sm?sm[2]:d.Z[i]+(d.Z[j]-d.Z[i])*tt,ex=X-d.cx-st.tx,ey=Y-d.cy-st.ty;
+    const ez=Z-d.cz-st.tz,kf=1-Math.exp(-dt/.18);if(Math.abs(ex)+Math.abs(ey)+Math.abs(ez)<.5)return;st.tx+=ex*kf;st.ty+=ey*kf;st.tz+=ez*kf;{const span=Math.max(300,d.z1-d.base);zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}later()};
   /* Gelände laden, sobald die 3D-Ansicht gezeigt wird */
   /* Alle Punkte, die ins Gelände passen müssen: eigene Spur und die sichtbaren Buddy-Flüge */
   const allPts=()=>{const t=o.tr()||[],bu=o.buds?o.buds():[];return bu.length?t.concat(...bu.map(b=>b.pt)):t};
