@@ -4630,6 +4630,7 @@ function make3D(f,o){
     hdgC.set(d.X,r);return r};
   /* geglättete Position: Mittel über +-15 s Flugzeit, stetig (Integral der linear verbundenen Punkte), damit die Kamera nicht von Punkt zu Punkt springt */
   const posC=new WeakMap();
+  const smW=()=>Math.max(.5,Math.min(12,(o.spd?o.spd():1)*.4));
   const posSm=(d,fr,ws)=>{
     let r=posC.get(d.X);const N=d.N;
     if(!r){const mk=A=>{const C=new Float64Array(N);for(let i=0;i<N-1;i++)C[i+1]=C[i]+(A[i]+A[i+1])/2;return C};r={X:mk(d.X),Y:mk(d.Y),Z:mk(d.Z)};posC.set(d.X,r)}
@@ -4659,7 +4660,7 @@ function make3D(f,o){
   const adp={ema:16,rs:1,last:0,chg:0,full:false,tm:0},pfe=el("div","v3perf");pfe.hidden=true;stage.append(pfe);
   const draw0=()=>{
     if(stage._fsUpd)stage._fsUpd();
-    const d=prep(),w=cv.clientWidth,h=cv.clientHeight;if(!d||!w||!h)return;if(!inPil)fixCam(d,w,h);
+    const d=prep(),w=cv.clientWidth,h=cv.clientHeight;if(!d||!w||!h)return;if(!inPil&&o.playing&&o.playing()&&performance.now()-folT<300){const h0=o.hf();if(h0!=null)folCore(Math.max(0,Math.min(1,h0)))}if(!inPil)fixCam(d,w,h);
     const dpr=Math.min(window.devicePixelRatio||1,mobQ.matches?1.75:4),W2=Math.round(w*dpr),H2=Math.round(h*dpr);if(cv.width!==W2||cv.height!==H2){cv.width=W2;cv.height=H2}
     /* Pilotenansicht: Auflösung des 3D-Bildes passt sich der Bildrate an (nur beim Bewegen), im Stillstand immer voll */
     const t0=performance.now();let dprG=dpr;
@@ -4898,7 +4899,11 @@ function make3D(f,o){
   const unfocus=()=>{if(az&&st.zoom===az.zoom&&st.px===az.px&&st.py===az.py){st.zoom=1;st.px=0;st.py=0;az=null;later()}};
   /* beim Abspielen: Marke im Bild halten, sobald hineingezoomt wurde */
   /* Blickpunkt gleitet sanft zur laufenden Marke */
-  const follow=fr=>{const d=prep();if(!d||!d.N)return;norm();const qf=Math.max(0,Math.min(d.N-1,fr*(d.N-1))),i=Math.floor(qf),j=Math.min(d.N-1,i+1),tt=qf-i,X=d.X[i]+(d.X[j]-d.X[i])*tt,Y=d.Y[i]+(d.Y[j]-d.Y[i])*tt,ex=X-d.cx-st.tx,ey=Y-d.cy-st.ty;
+  /* Kamera beim Abspielen: sitzt genau auf der geglätteten Position der Marke und wird im selben Zeichenvorgang gesetzt wie die Marke (vorher zeichnete mmark mit dem alten, der Rahmen danach mit dem neuen Stand: die Marke sprang von Bild zu Bild zwischen zwei Lagen) */
+  let folT=0;
+  const folCore=fr=>{const d=prep();if(!d||!d.N||d.N<3)return;norm();const sm=posSm(d,fr,smW()),ex=sm[0]-d.cx-st.tx,ey=sm[1]-d.cy-st.ty,ez=sm[2]-d.cz-st.tz;
+    if(Math.abs(ex)+Math.abs(ey)+Math.abs(ez)<.05)return;st.tx+=ex;st.ty+=ey;st.tz+=ez;{const span=Math.max(300,d.z1-d.base);zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}};
+  const follow=fr=>{folT=performance.now();if(o.playing&&o.playing()){return}const d=prep();if(!d||!d.N)return;norm();const qf=Math.max(0,Math.min(d.N-1,fr*(d.N-1))),i=Math.floor(qf),j=Math.min(d.N-1,i+1),tt=qf-i,X=d.X[i]+(d.X[j]-d.X[i])*tt,Y=d.Y[i]+(d.Y[j]-d.Y[i])*tt,ex=X-d.cx-st.tx,ey=Y-d.cy-st.ty;
     const ez=d.Z[i]+(d.Z[j]-d.Z[i])*tt-d.cz-st.tz;if(Math.abs(ex)+Math.abs(ey)+Math.abs(ez)<.5)return;st.tx+=ex*.09;st.ty+=ey*.09;st.tz+=ez*.09;{const span=Math.max(300,d.z1-d.base);zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}later()};
   /* Gelände laden, sobald die 3D-Ansicht gezeigt wird */
   /* Alle Punkte, die ins Gelände passen müssen: eigene Spur und die sichtbaren Buddy-Flüge */
