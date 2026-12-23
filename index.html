@@ -576,6 +576,12 @@ summary.wxsum h3{margin:0;font-size:.95rem;font-weight:600}
 .st.pt tbody tr.lnk td:nth-child(4)::before{content:"Beste Strecke"}.st.pt.pStart tbody tr.lnk td:nth-child(4)::before{content:"Strecke"}.st.pt.pStart tbody tr.lnk td:nth-child(6)::before{content:"Wertung"}.st.pt.pStart tbody tr.lnk td:nth-child(5)::before{content:"Starthöhe"}.st.pt.pLaender tbody tr.lnk td:nth-child(5)::before{content:"Höchster Start"}.st.pt tbody tr.lnk td:nth-child(6)::before{content:"Beste Wertung"}
 .st.pt tbody tr.flrow{display:block}.st.pt tr.flrow td{display:block}.gfl{margin:0 0 4px 0;max-height:none}
 .gf{grid-template-columns:1fr auto;gap:0 10px;padding:4px 6px;font-size:.82rem;line-height:1.3}.gf span:nth-child(1){grid-column:1;grid-row:1;color:var(--muted);font-size:.74rem}.gf span:nth-child(2){grid-column:1;grid-row:2;font-weight:600}.gf span:nth-child(3){grid-column:2;grid-row:1}.gf span:nth-child(4){grid-column:2;grid-row:2;color:var(--accent)}
+/* Designabgleich Handy: Seitentitel wie Statistik, Info-Symbol neben dem Titel */
+#book h2,#gear h2,#data h2,#info h2,#prefs h2{margin:0 0 4px;font-family:"Barlow Condensed","Instrument Sans",system-ui,sans-serif;font-size:1.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.15}
+#book h2::after,#gear h2::after,#data h2::after,#info h2::after,#prefs h2::after{content:"";display:block;width:46px;height:3px;border-radius:2px;background:var(--hl);margin-top:8px}
+#stats.panel,#prefs.panel,#stats .panel,#prefs .panel{position:relative}
+#stats .sthead+.infob,#prefs .sthead+.infob{position:absolute;top:14px;right:14px;margin:0}
+.sthead:has(+.infob) h2{padding-right:44px}#gear h2{font-size:1.45rem}#stats h2{line-height:1.15}
 .gkenn{margin:4px 0 6px 0;padding:0 14px}
 .gkenn .kv,.gkenn .kv.rec{grid-template-columns:1fr;gap:0;margin:0 0 6px}
 .gkenn .kv div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -678,6 +684,24 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 .bsort{margin:2px 0}
 .bsort select,.bsort .btn{padding:4px 8px;font-size:.78rem}
 #book h2,#book .sthead{margin-bottom:4px}
+}
+
+/* Querformat (Handy), Vollbild 3D-/Pilotenansicht: Bild füllt die ganze Höhe, Bedienung in schmaler Leiste rechts */
+@media (max-height:520px) and (orientation:landscape) and (pointer:coarse){
+.mfs:has(.v3:not([hidden])){display:grid!important;grid-template-columns:minmax(0,1fr) 100px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;flex-direction:row}
+.mfs:has(.v3:not([hidden])) .v3:not([hidden]){grid-column:1;grid-row:1/3;order:0;height:100%;min-height:0}
+.mfs:has(.v3:not([hidden])) .mrow{grid-column:2;grid-row:1;order:0;position:static;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;padding:6px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.mfs:has(.v3:not([hidden])) .mrow>.v3modes{width:100%;display:flex}.mfs:has(.v3:not([hidden])) .mrow>.v3modes button{flex:1;padding:5px 0;font-size:.74rem;min-width:0}
+.mfs:has(.v3:not([hidden])) .mrow>button{width:100%;min-width:0;padding:5px 0;font-size:.74rem;justify-content:center}
+.mfs:has(.v3:not([hidden])) .player{grid-column:2;grid-row:2;order:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:6px;margin:0;padding:6px;overflow-y:auto;border-left:1px solid var(--line);background:var(--surface)}
+.mfs:has(.v3:not([hidden])) .player .pbtn{min-width:40px;width:40px;height:40px}.mfs:has(.v3:not([hidden])) .player .jbtn{width:auto;min-width:60px;border-radius:999px;font-size:.72rem;padding:0 8px}
+.mfs:has(.v3:not([hidden])) .player select{width:100%;font-size:.7rem;padding:2px 14px 2px 6px;min-width:0;text-overflow:ellipsis}
+.mfs:has(.v3:not([hidden])) .player .pfol{font-size:.68rem;width:100%;margin:0;gap:4px;line-height:1.15;align-items:flex-start}.mfs:has(.v3:not([hidden])) .player .pfol input{flex:none;margin:0}
+.mfs:has(.v3:not([hidden])) .player .ptime{font-size:.68rem;min-width:0;width:100%;text-align:center;height:auto!important;white-space:normal}
+.mfs:has(.v3:not([hidden])) .player input[type=range]{position:fixed;left:10px;right:112px;bottom:8px;width:auto;min-width:0;flex:none;z-index:30;padding:6px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);box-sizing:content-box;height:16px}
+.mfs:has(.v3:not([hidden])) .mapprof{display:none}.mfs:has(.v3:not([hidden])) .v3stage .v3pl,.mfs:has(.v3:not([hidden])) .v3stage .v3rs,.mfs:has(.v3:not([hidden])) .v3stage .v3cm{bottom:52px;top:auto}.mfs:has(.v3:not([hidden])) .player .pfol{overflow-wrap:normal;font-size:.6rem;letter-spacing:-.01em}
+.mfs.osh:has(.v3:not([hidden])) .mrow>.optrow,.mfs.osh:has(.v3:not([hidden])) .mrow>.v3side:not([hidden]){position:absolute;right:108px;top:8px;width:min(400px,44vw);max-height:calc(100dvh - 16px);overflow:auto;display:block;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.mfs.osh:has(.v3:not([hidden])) .mapR{position:absolute;left:8px;top:8px;width:min(400px,44vw);max-height:calc(100dvh - 16px);z-index:40;border:1px solid var(--line);border-radius:12px}
 }
 </style>
 </head>
@@ -2374,7 +2398,7 @@ function renderDetail(){
       try{new ResizeObserver(fitR).observe(mL)}catch(e){}window.addEventListener("resize",fitR);fitR.run=fitR;mR._fit=fitR;
       optSet();setM(show3);fitR();
       {const ph=()=>mobQ.matches,xb=el("button","ghost sm mfsx","✕");xb.type="button";xb.title=xb.ariaLabel=prefs.lang==="en"?"Close full screen":"Vollbild schliessen";mrow.append(xb);
-        const goFs=on=>{mfsWant=on;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep();if(on){/* tatsächliche Rahmengrösse übernehmen, damit die Karte den Rahmen ganz füllt (kein grauer Balken) */const fit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();fit(n-1)}});fit(2)}};
+        const goFs=on=>{mfsWant=on;if(!on)MAPPAD=0;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep();if(on){/* tatsächliche Rahmengrösse übernehmen, damit die Karte den Rahmen ganz füllt (kein grauer Balken) */const fit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();fit(n-1)}});fit(2)}};
         xb.onclick=()=>{if(history.state&&history.state.mfs){history.back()}else goFs(false)};
         if(ph()){
           if(mfsWant){MAP.classList.add("mfs");document.body.classList.add("mfsb");MAP.prepend(topw);mR.hidden=false;ob.classList.remove("on");ob.removeAttribute("aria-pressed");ob.textContent=prefs.lang==="en"?"Options":"Optionen";
@@ -2425,12 +2449,12 @@ function renderDetail(){
       /* Pilotenansicht: Abspielgeschwindigkeit 1 bis 30 (ab 5× Verfolgerkamera); sonst mindestens 10 */
       const spdRef=()=>{const pm=!!(show3&&v3.pilotOn&&v3.pilotOn());sp.textContent="";spd=pm?spdP:spdN;(pm?[1,3,5,10,20,30]:[10,30,60,120,300]).forEach(v=>{const o=el("option","",v===1?"1× (Echtzeit)":v+"× "+(pm?"":"schneller"));o.value=v;if(v===spd)o.selected=true;sp.append(o)});if(v3.msg)v3.msg();if(show3&&v3.draw)v3.draw()};
       ps._spdRef=spdRef;spdRef();
-      fc.type="checkbox";fc.id="f_pfol";fc.checked=true;fl2.htmlFor=fc.id;fl2.append(fc," Karte folgt");fc.onchange=()=>{if(ps._playing&&!show3){const want=fc.checked&&view.z>=1?W*.4:0;if(want!==MAPPAD){MAPPAD=want;svg.style.transform="";update();return}}if(svg.style.transform)update()};fl2.title="Karte (ab Zoom) und 3D-Ansicht folgen der Marke";
+      fc.type="checkbox";fc.id="f_pfol";fc.checked=true;fl2.htmlFor=fc.id;fl2.append(fc," Karte folgt");/* Minikarte (Handy, nicht Vollbild): immer ganzer Track, kein Zoom/Mitführen */const nofol=()=>mobQ.matches&&!MAP.classList.contains("mfs");fc.onchange=()=>{if(ps._playing&&!show3){const want=fc.checked&&!nofol()&&view.z>=1?W*.4:0;if(want!==MAPPAD){MAPPAD=want;svg.style.transform="";update();return}}if(svg.style.transform)update()};fl2.title="Karte (ab Zoom) und 3D-Ansicht folgen der Marke";
       let cur=playWin(f)[0],last=0,raf2=0;
       /* qAt siehe oben */
       const qAt2=fr=>{const N=mapLast.N,PP=mapLast.PP;if(!N)return null;const fi=Math.max(0,Math.min(N-1,fr*(N-1))),i0=Math.floor(fi),i1=Math.min(N-1,i0+1),u=fi-i0,a=PP[i0],b=PP[i1];return a&&b?[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]:a||null};
       const follow=()=>{
-        if(show3&&v3.pilot&&v3.pilot()){v3.draw();return}if(!fc.checked)return;if(show3){v3.follow(Math.max(0,Math.min(1,cur)));return}if(view.z<1||!mapLast.N)return;
+        if(show3&&v3.pilot&&v3.pilot()){v3.draw();return}if(!fc.checked||(!show3&&nofol()))return;if(show3){v3.follow(Math.max(0,Math.min(1,cur)));return}if(view.z<1||!mapLast.N)return;
         let q=qAt(cur);if(!q)return;
         if(cur<0||cur>1){const T=f.ts+cur*f.dur*1000;for(const b of budVis(f)){const a=budAt(b,T);if(a){q=[mapLast.px([a.la,a.lo]),mapLast.py([a.la,a.lo])];break}}}
         /* Karte steht still; die Marke darf sich im Spielraum frei bewegen. Erst am Rand gleitet die Karte ruhig nach. Neu aufgebaut wird nur selten */
@@ -2449,7 +2473,7 @@ function renderDetail(){
       ckS.redraw=()=>{if(ps._hold!=null)ckUpd(ps._hold)};
       const apply=()=>{const c=Math.max(0,Math.min(1,cur)),pw=playWin(f);ps._hold=c;ps._holdU=cur;ckUpd(c);ps._show(c,cur);sl.value=Math.round((cur-pw[0])/(pw[1]-pw[0])*1000);tl.textContent=(cur<0?"−"+fDur(-cur*f.dur):cur>1?"+"+fDur((cur-1)*f.dur):fDur(cur*f.dur))+" / "+fDur(f.dur);if(ps._playing||show3)follow();else ctr()};
       /* Marke beim Spulen/Anhalten (Regler, Stopp, +30 s) in die Kartenmitte holen */
-      const ctr=()=>{if(ctr._r)return;ctr._r=requestAnimationFrame(()=>{ctr._r=0;if(ps._playing||show3||!fc.checked||view.z<1||!mapLast.N)return;const q=qAt(Math.max(0,Math.min(1,cur)));if(!q)return;const dx=q[0]-W/2,dy=q[1]-H/2;if(Math.abs(dx)<W*.02&&Math.abs(dy)<H*.02)return;MAPPAD=0;cam.x=dx;cam.y=dy;update()})};
+      const ctr=()=>{if(ctr._r)return;ctr._r=requestAnimationFrame(()=>{ctr._r=0;if(ps._playing||show3||!fc.checked||nofol()||view.z<1||!mapLast.N)return;const q=qAt(Math.max(0,Math.min(1,cur)));if(!q)return;const dx=q[0]-W/2,dy=q[1]-H/2;if(Math.abs(dx)<W*.02&&Math.abs(dy)<H*.02)return;MAPPAD=0;cam.x=dx;cam.y=dy;update()})};
       const stop=()=>{{const had=MAPPAD>0||cam.x||cam.y||svg.style.transform;/* beim Anhalten Karte auf die Marke zentrieren */if(MAPPAD&&!show3&&fc.checked&&view.z>=1&&mapLast.N){const q=qAt(cur);if(q){cam.x=q[0]-W/2;cam.y=q[1]-H/2}}MAPPAD=0;wrap.classList.remove("playing");if(had)update()}ps._playing=false;if(show3&&v3.draw)setTimeout(v3.draw,0);cancelAnimationFrame(raf2);raf2=0;if(typeof mmark==="function")mmark();pb.textContent="▶";pb.title="Flug abspielen";pb.setAttribute("aria-label","Flug abspielen")};
       const step=ts=>{
         if(!ps.isConnected){stop();return}
@@ -2458,8 +2482,8 @@ function renderDetail(){
       };
       const play=()=>{{const pw=playWin(f);if(cur>=pw[1]-1e-9||cur<pw[0])cur=pw[0]}cam.x=cam.y=0;cam.rec=false;cam.t=performance.now();wrap.classList.add("playing");
         /* Beim Abspielen auf die laufende Position heranzoomen (nur wenn «Karte folgt» an ist und noch nicht herangezoomt wurde) */
-        if(fc.checked){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else{/* Zoom über Massstab: Bildschirmbreite = 2 km (111195 m pro Breitengrad) */const zt=Math.max(1.05,Math.min(12,W*111195/(2000*(mapLast.sc||1))));if(view.z<zt-.05){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=zt;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}}catch(e){}}
-        if(fc.checked&&!show3&&view.z>=1){MAPPAD=W*.4;update()}ps._playing=true;pb.textContent="❚❚";pb.title="Pause";pb.setAttribute("aria-label","Pause");last=performance.now();raf2=requestAnimationFrame(step)};
+        if(fc.checked&&(show3||!nofol())){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else{/* Zoom über Massstab: Bildschirmbreite = 2 km (111195 m pro Breitengrad) */const zt=Math.max(1.05,Math.min(12,W*111195/(2000*(mapLast.sc||1))));if(view.z<zt-.05){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=zt;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}}catch(e){}}
+        if(fc.checked&&!show3&&!nofol()&&view.z>=1){MAPPAD=W*.4;update()}ps._playing=true;pb.textContent="❚❚";pb.title="Pause";pb.setAttribute("aria-label","Pause");last=performance.now();raf2=requestAnimationFrame(step)};
       pb.onclick=()=>{if(ps._playing)stop();else play()};
       rs.onclick=()=>{stop();cur=playWin(f)[0];ps._hold=null;cks.forEach(a=>{a.hidden=true});sl.value=0;tl.textContent="";ps._clear();ctr()};
       jb.type="button";jb.title="30 Sekunden vorspringen";jb.setAttribute("aria-label","30 Sekunden vorspringen");jb.onclick=()=>{const pw=playWin(f);cur=Math.min(pw[1],Math.max(pw[0],cur)+30/f.dur);apply();if(ps._playing&&cur>=pw[1]-1e-9)stop()};
