@@ -2464,7 +2464,7 @@ function renderDetail(){
       rs.onclick=()=>{stop();cur=playWin(f)[0];ps._hold=null;cks.forEach(a=>{a.hidden=true});sl.value=0;tl.textContent="";ps._clear();ctr()};
       jb.type="button";jb.title="30 Sekunden vorspringen";jb.setAttribute("aria-label","30 Sekunden vorspringen");jb.onclick=()=>{const pw=playWin(f);cur=Math.min(pw[1],Math.max(pw[0],cur)+30/f.dur);apply();if(ps._playing&&cur>=pw[1]-1e-9)stop()};
       sl.oninput=()=>{const pw=playWin(f);cur=pw[0]+sl.value/1000*(pw[1]-pw[0]);apply()};
-      sp.onchange=()=>{spd=+sp.value;const pm=!!(show3&&v3.pilotOn&&v3.pilotOn());if(pm)spdP=spd;else spdN=spd;try{localStorage.setItem(pm?"fb_pspdp":"fb_pspd",String(spd))}catch(e){}if(v3.msg)v3.msg();if(ps._playing&&show3&&v3.draw)v3.draw()};ps._spd=()=>spd;
+      sp.onchange=()=>{spd=+sp.value;try{show3&&v3.autoCm&&v3.autoCm()}catch(e){}const pm=!!(show3&&v3.pilotOn&&v3.pilotOn());if(pm)spdP=spd;else spdN=spd;try{localStorage.setItem(pm?"fb_pspdp":"fb_pspd",String(spd))}catch(e){}if(v3.msg)v3.msg();if(ps._playing&&show3&&v3.draw)v3.draw()};ps._spd=()=>spd;
       ps._seek=fr=>{cur=fr;apply()};
       PLAYS=()=>({id:f.id,cur,playing:!!ps._playing,spd,fol:fc.checked});
       const fu=el("label","pfol"),fuc=el("input");fuc.type="checkbox";fuc.id="f_pfut";fuc.checked=hideFut;fu.htmlFor=fuc.id;fu.append(fuc," Zukunft ausblenden");fu.title="Der Teil des Tracks, der noch vor der Marke liegt, wird in Karte und 3D-Ansicht ausgeblendet";
@@ -4504,16 +4504,25 @@ function make3D(f,o){
   const visC=new WeakMap();
   const visOf=(d,K,X,Y,Z,n)=>{
     const C=camPos(d,K),T=d.TT,pl=o.playing&&o.playing()&&!inPil&&(X===d.X||(d.B&&d.B.some(b=>b.X===X)));
-    if(pl){const e=visC.get(X);if(e&&e.T===T&&e.n===n&&Math.hypot(e.C[0]-C[0],e.C[1]-C[1],e.C[2]-C[2])<K.D*.03&&performance.now()-e.t<1500)return e.v}
-    const v=visCalc(d,C,X,Y,Z,n);if(pl)visC.set(X,{T,n,C,v,t:performance.now()});return v};
-  const visCalc=(d,C,X,Y,Z,n)=>{
-    const T=d.TT,v=new Uint8Array(n),st2=Math.max(T.dxm,T.dym);
-    for(let i=0;i<n;i++){const dx=X[i]-C[0],dy=Y[i]-C[1],dz=Z[i]-C[2],L=Math.hypot(dx,dy),ns=Math.max(8,Math.min(64,Math.ceil(L/(st2*1.2)))),tm=.97;let ok=1;
+    if(pl){
+      const e=visC.get(X),now=performance.now();
+      if(e&&e.T===T&&e.n===n){
+        const stale=Math.hypot(e.C[0]-C[0],e.C[1]-C[1],e.C[2]-C[2])>=K.D*.03||now-e.t>1500;
+        /* veraltet: im Hintergrund in kleinen Portionen (je Bild ca. 3 ms) neu berechnen, bis dahin gilt der alte Stand */
+        if(stale&&!e.job)e.job={C,v:new Uint8Array(n),i:0};
+        if(e.job){const j=e.job,t0=performance.now();let done=false;while(performance.now()-t0<3){const i1=Math.min(n,j.i+150);visCalc(d,j.C,X,Y,Z,n,j.v,j.i,i1);j.i=i1;if(i1>=n){done=true;break}}
+          if(done){e.C=j.C;e.v=j.v;e.t=performance.now();e.job=null}}
+        return e.v}
+    }
+    const v=visCalc(d,C,X,Y,Z,n);if(pl)visC.set(X,{T,n,C,v,t:performance.now(),job:null});return v};
+  const visCalc=(d,C,X,Y,Z,n,v0,i0,i1)=>{
+    const T=d.TT,v=v0||new Uint8Array(n),st2=Math.max(T.dxm,T.dym);
+    for(let i=i0||0;i<(i1==null?n:i1);i++){const dx=X[i]-C[0],dy=Y[i]-C[1],dz=Z[i]-C[2],L=Math.hypot(dx,dy),ns=Math.max(8,Math.min(64,Math.ceil(L/(st2*1.2)))),tm=.97;let ok=1;
       for(let k=1;k<=ns;k++){const t=k/ns*tm,x=C[0]+dx*t,y=C[1]+dy*t,z=C[2]+dz*t;if(terH(d,x,y)>z+4){ok=0;break}}v[i]=ok}
     return v};
   const ckL0=(a,b)=>prefs.lang==="en"?b:a;
   let pil=false;try{pil=localStorage.getItem("fb_v3pil")==="1"}catch(e){}
-  let inPil=false,pilH=null,pilT=0,lkY=0,lkP=0,pilPos=null,dumP=null,chb=0,dumH=0,chd=70,chm=null,chT=false,btx=true,aimY=null,aimP=0,aimT=0,liftS=0,rlS=0,dumRl=0,fallT0=null,fallP=0;try{btx=localStorage.getItem("fb_btx")!=="0"}catch(e){}try{const q=localStorage.getItem("fb_chm");if(q==="1"||q==="0")chm=+q}catch(e){}try{const q=+localStorage.getItem("fb_chd");if(q>=12&&q<=400)chd=q}catch(e){}
+  let inPil=false,pilH=null,pilT=0,lkY=0,lkP=0,pilPos=null,dumP=null,chb=0,dumH=0,chd=70,chm=null,chT=false,btx=true,aimY=null,aimP=0,aimT=0,liftS=0,rlS=0,dumRl=0,fallT0=null,fallP=0;try{btx=localStorage.getItem("fb_btx")!=="0"}catch(e){}try{localStorage.removeItem("fb_chm")}catch(e){}try{const q=+localStorage.getItem("fb_chd");if(q>=12&&q<=400)chd=q}catch(e){}
   const pilotOk=()=>pil&&!!o.spd&&o.spd()<=30;
   /* weites Gelände und feineres Luftbild für die Pilotenansicht nachladen */
   const ensureP=()=>{
@@ -4651,7 +4660,7 @@ function make3D(f,o){
   const draw0=()=>{
     if(stage._fsUpd)stage._fsUpd();
     const d=prep(),w=cv.clientWidth,h=cv.clientHeight;if(!d||!w||!h)return;if(!inPil)fixCam(d,w,h);
-    const dpr=window.devicePixelRatio||1,W2=Math.round(w*dpr),H2=Math.round(h*dpr);if(cv.width!==W2||cv.height!==H2){cv.width=W2;cv.height=H2}
+    const dpr=Math.min(window.devicePixelRatio||1,mobQ.matches?1.75:4),W2=Math.round(w*dpr),H2=Math.round(h*dpr);if(cv.width!==W2||cv.height!==H2){cv.width=W2;cv.height=H2}
     /* Pilotenansicht: Auflösung des 3D-Bildes passt sich der Bildrate an (nur beim Bewegen), im Stillstand immer voll */
     const t0=performance.now();let dprG=dpr;
     if(inPil){
@@ -4988,7 +4997,7 @@ function make3D(f,o){
     const it=(a,b)=>{dl.append(el("dt","",a),el("dd","",b))};
     it(ckL0("Cockpit","Cockpit"),ckL0("Du fliegst aus Sicht des Piloten mit. Maus ziehen dreht den Kopf, Doppelklick schaut wieder geradeaus.","You fly along from the pilot's view. Drag to turn your head, double-click to look ahead again."));
     it(ckL0("Verfolger","Chase"),ckL0("Du siehst dich selbst als Pilot unter dem Schirm von aussen. Maus ziehen umkreist den Schirm (auch von unten, mit Blick nach oben), Mausrad (am Touchscreen Zweifinger-Zoom) ändert den Abstand, Doppelklick setzt die Ansicht zurück.","You watch yourself as a pilot under the wing from outside. Drag to orbit the glider (also from below, looking up), mouse wheel (pinch on touch screens) changes the distance, double-click resets the view."));
-    it(ckL0("Automatisch und Merken","Automatic and remembered"),ckL0("Bis du zum ersten Mal umschaltest, gilt: ab Abspielgeschwindigkeit 5× Verfolger, darunter Cockpit. Danach bleibt deine Wahl bei jeder Geschwindigkeit bestehen und wird gespeichert.","Until you switch for the first time: chase camera from playback speed 5×, cockpit below. After that your choice stays for every speed and is saved."));
+    it(ckL0("Automatisch und Merken","Automatic and remembered"),ckL0("Ab Abspielgeschwindigkeit 5× Verfolger, darunter Cockpit. Mit dem Knopf kannst du jederzeit umschalten; die Wahl gilt, bis du die Geschwindigkeit änderst.","Chase camera from playback speed 5×, cockpit below. You can switch any time with the button; your choice applies until you change the speed."));
     it(ckL0("Dummy und Kamera","Dummy and camera"),ckL0("Der Dummy neigt sich in Kurven, passend zur Drehrate des Tracks. Bei hoher Abspielgeschwindigkeit werden Lage und Kurs geglättet und die Kamera führt weniger stark nach. Die Kamera steigt über Hänge, damit sie nicht im Gelände steckt.","The dummy banks in turns, matching the track's turn rate. At high playback speeds position and heading are smoothed and the camera follows less tightly. The camera rises over slopes so it never ends up inside the terrain."));
     it(ckL0("Buddy-Text","Buddy label"),ckL0("Der Knopf «Flugbuddyinfos» blendet Name, Entfernung und Höhe bei den Buddys aus und wieder ein. Der Pfeil am Bildrand bleibt immer sichtbar.","The “Buddy info” button hides and shows name, distance and altitude of the buddies. The edge arrow always stays visible."));
     it(ckL0("Warum dreht das Cockpit ab 5× nicht mehr mit?","Why does the cockpit stop turning from 5×?"),ckL0("Ab 5× Abspielgeschwindigkeit würde sich die Ansicht bei jedem Thermikkreis in Sekundenbruchteilen um die eigene Achse drehen, das wird unlesbar und unangenehm. Darum folgt die Cockpitkamera ab 5× den Kreisen nicht mehr: Im Kreisflug dreht sich die Blickrichtung gleichmässig von der Einflug- zur Abflugrichtung. Bis 3× dreht sie wie in Wirklichkeit mit.","From 5× playback speed the view would spin around in a fraction of a second at every thermal circle, which is unreadable and unpleasant. So from 5× the cockpit camera no longer follows the circles: while circling, the viewing direction turns smoothly from the entry to the exit direction. Up to 3× it turns along as in reality."));
@@ -4997,7 +5006,7 @@ function make3D(f,o){
   stage.append(cmw,nfo);
   const chNow=()=>chm!=null?chm===1:!!(o.spd&&o.spd()>=5);
   const cmUpd=()=>{cmw.style.display=pilotOk()?"flex":"none";if(!pilotOk())nfo.hidden=true;const ch=chNow();bCk.classList.toggle("on",!ch);bCh.classList.toggle("on",ch);bCk.setAttribute("aria-pressed",!ch);bCh.setAttribute("aria-pressed",ch);{const hb=!!(o.buds&&o.buds().length);bTx.style.display=hb?"":"none";sep.style.display=hb?"":"none"}bTx.classList.toggle("on",btx);bTx.setAttribute("aria-pressed",btx);bIn.classList.toggle("on",!nfo.hidden)};
-  const setCm=v=>{chm=v;lkY=lkP=0;try{localStorage.setItem("fb_chm",String(chm))}catch(e){}cmUpd();draw()};
+  const setCm=v=>{chm=v;lkY=lkP=0;cmUpd();draw()};
   bCk.onclick=()=>setCm(0);bCh.onclick=()=>setCm(1);
   bTx.onclick=()=>{btx=!btx;try{localStorage.setItem("fb_btx",btx?"1":"0")}catch(e){}cmUpd();draw()};
   bIn.onclick=()=>{nfo.hidden=!nfo.hidden;cmUpd()};
@@ -5031,7 +5040,7 @@ function make3D(f,o){
     document.addEventListener("fullscreenchange",onFs);document.addEventListener("webkitfullscreenchange",onFs);
     stage._fsUpd=()=>{fsb.hidden=false;cmUpd()}}
   const sync=()=>{pi.value=Math.round(st.pitch*180/Math.PI);pv.show();try{const d=prep(),span=d?Math.max(300,d.z1-d.base):1000;zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}catch(e){}later()};
-  return{zoomIn:()=>{setTimeout(()=>{try{if(!pilotOk()&&st.zoom<2)zoomToMark()}catch(e){}},150)},el:box,side,stage,draw,show:ensureTer,focus,unfocus,follow,st,sync,msg,pilot:()=>pilotOk(),pilotOn:()=>pil};
+  return{zoomIn:()=>{setTimeout(()=>{try{if(!pilotOk()&&st.zoom<2)zoomToMark()}catch(e){}},150)},el:box,side,stage,draw,show:ensureTer,focus,unfocus,follow,st,sync,msg,pilot:()=>pilotOk(),pilotOn:()=>pil,autoCm:()=>{if(chm!=null){chm=null;lkY=lkP=0;cmUpd()}}};
 }
 /* Fotos und Links (zum Beispiel YouTube) zum Flug: Fotos verkleinert im Flug-Eintrag, Videos nur als Link */
 const FM_MAX=12,VID_MAX=6;
