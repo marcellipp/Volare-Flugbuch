@@ -582,6 +582,13 @@ summary.wxsum h3{margin:0;font-size:.95rem;font-weight:600}
 #stats.panel,#prefs.panel,#stats .panel,#prefs .panel{position:relative}
 #stats .sthead+.infob,#prefs .sthead+.infob{position:absolute;top:14px;right:14px;margin:0}
 .sthead:has(+.infob) h2{padding-right:44px}#gear h2{font-size:1.45rem}#stats h2{line-height:1.15}
+/* Dashboard-Abgleich: Vorlage = oberer Abschnitt (Flug-Infos): Titel 16 px, Werte 14,4 px/600, Beschriftungen 10,9 px muted */
+#detail summary,#detail .wxsum h3,#detail .thsum h3,#detail .budp h3,#detail .fmedia h3,#detail summary.wxsum h3{font-size:.9rem;font-weight:600;margin-top:0;margin-bottom:0}
+#detail .fields label,#detail .mbody>div>label,#detail .fields .hint,#detail .tblock>label{font-size:.68rem;font-weight:400;color:var(--muted)}
+#detail .tandemrow label{font-size:.85rem;font-weight:400;color:var(--ink)}
+#detail .msec button:not(.infob):not(.fvb),#detail .wxbox button:not(.infob),#detail button.danger,#detail button.igcb{font-size:.8rem!important;font-weight:600}
+#detail .infob{font-size:.8rem}
+.wxrow .wxic{float:right;margin:0 0 4px 10px}.wxrow::after{content:"";display:block;clear:both}
 .gkenn{margin:4px 0 6px 0;padding:0 14px}
 .gkenn .kv,.gkenn .kv.rec{grid-template-columns:1fr;gap:0;margin:0 0 6px}
 .gkenn .kv div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -2102,7 +2109,7 @@ function wxBlock(f,D,onT){
   const draw=()=>{
     box.textContent="";{const sm=el("summary","wxsum");sm.append(el("h3","","Wetter zur Flugzeit"));box.append(sm)}
     if(f.wx){
-      {const tx=wxText(f);if(tx){const ic=wxIcon(f.wx),row=el("div","wxrow"),pp=el("div","wxtext");pp.append(el("p","",tx.main));tx.sp.forEach(([h,t])=>{const q=el("p","wxsp");q.append(el("b","",h+": "),t);pp.append(q)});row.append(pp);if(ic){const hh=el("div","wxic");hh.innerHTML=ic;row.append(hh)}box.append(row);if(tx.sp.length)box.append(el("p","sub hint","Die Einschätzung stammt aus Modelldaten (Raster ca. 10 km) und ist keine amtliche Prognose."))}}
+      {const tx=wxText(f);if(tx){const ic=wxIcon(f.wx),row=el("div","wxrow"),pp=el("div","wxtext");pp.append(el("p","",tx.main));tx.sp.forEach(([h,t])=>{const q=el("p","wxsp");q.append(el("b","",h+": "),t);pp.append(q)});if(ic){const hh=el("div","wxic");hh.innerHTML=ic;if(mobQ.matches)row.append(hh,pp);else row.append(pp,hh)}else row.append(pp);box.append(row);if(tx.sp.length)box.append(el("p","sub hint","Die Einschätzung stammt aus Modelldaten (Raster ca. 10 km) und ist keine amtliche Prognose."))}}
       const dl=el("dl");wxRows(f.wx).forEach(([k,v])=>{const d=el("div");d.append(el("dt","",k),el("dd","",v));dl.append(d)});box.append(dl);
       if(f.wx.hr&&f.wx.hr.H.length){
         box.append(el("h4","","Wind nach Höhe"));
@@ -2189,6 +2196,8 @@ document.addEventListener("keydown",e=>{
   if(i<0||k<0||k>=flights.length)return;sel=flights[k].id;renderDetail();e.preventDefault();
 });
 let MAPR=9/16,mfsWant=false;
+/* installierte App: Hochformat; nur die Abspielansicht (Vollbild) darf quer */
+const orient=m=>{try{const o=screen.orientation;if(o&&o.lock)o.lock(m).catch(()=>{})}catch(e){}};
 const MAPH=()=>Math.round(VWV*((typeof mobQ!=="undefined"&&mfsWant&&mobQ.matches)?MAPR:9/16));
 let VWV=640;
 /* Breite der Zeichenfläche von Karte, Profil und 3D: bei ausgeblendetem Optionsfeld breiter, damit die Höhe gleich bleibt */
@@ -2398,7 +2407,7 @@ function renderDetail(){
       try{new ResizeObserver(fitR).observe(mL)}catch(e){}window.addEventListener("resize",fitR);fitR.run=fitR;mR._fit=fitR;
       optSet();setM(show3);fitR();
       {const ph=()=>mobQ.matches,xb=el("button","ghost sm mfsx","✕");xb.type="button";xb.title=xb.ariaLabel=prefs.lang==="en"?"Close full screen":"Vollbild schliessen";mrow.append(xb);
-        const goFs=on=>{mfsWant=on;if(!on)MAPPAD=0;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep();if(on){/* tatsächliche Rahmengrösse übernehmen, damit die Karte den Rahmen ganz füllt (kein grauer Balken) */const fit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();fit(n-1)}});fit(2)}};
+        const goFs=on=>{mfsWant=on;orient(on?"any":"portrait");if(!on)MAPPAD=0;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep();if(on){/* tatsächliche Rahmengrösse übernehmen, damit die Karte den Rahmen ganz füllt (kein grauer Balken) */const fit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();fit(n-1)}});fit(2)}};
         xb.onclick=()=>{if(history.state&&history.state.mfs){history.back()}else goFs(false)};
         if(ph()){
           if(mfsWant){MAP.classList.add("mfs");document.body.classList.add("mfsb");MAP.prepend(topw);mR.hidden=false;ob.classList.remove("on");ob.removeAttribute("aria-pressed");ob.textContent=prefs.lang==="en"?"Options":"Optionen";
@@ -2612,7 +2621,7 @@ function mobSec(D,f){
   wrap("fields",en?"Launch, glider, buddies":"Startplatz, Schirm, Buddys",[D.querySelector(".fields")],false);
   {const fm2=D.querySelector(".fmedia");if(fm2)wrap("notes",en?"Notes and photos":"Notizen und Fotos",[fm2.previousElementSibling&&fm2.previousElementSibling.tagName==="DIV"&&!fm2.previousElementSibling.className?fm2.previousElementSibling:null,fm2],!!(f.notes||(f.media&&f.media.length)||(f.videos&&f.videos.length)||(f.links&&f.links.length)))}
 }
-window.addEventListener("popstate",()=>{if(mfsWant&&mobQ.matches){mfsWant=false;MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep()}});
+window.addEventListener("popstate",()=>{if(mfsWant&&mobQ.matches){mfsWant=false;orient("portrait");MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mfsWant&&mobQ.matches){const x=document.querySelector(".mfsx");if(x)x.click()}});
 try{mobQ.addEventListener("change",()=>{if(typeof view!=="undefined"&&view==="dash")renderDetail()})}catch(e){}
 function renderAll(){renderTotals();renderList();renderDetail();renderDue();renderFg();if(view==="stat"){if(flights.length)renderStats();else setView("dash")}else if(view==="book"||view==="fbook"){if(flights.length)renderBook();else setView("dash")}else if(view==="gear")renderGear()}
@@ -3419,7 +3428,7 @@ function exitForeign(){
 }
 function renderFg(){const b=$("#fgBar");if(b){b.textContent="";b.hidden=true}}
 function setView(v){
-  if(mfsWant){mfsWant=false;MAPR=9/16;document.body.classList.remove("mfsb")}
+  if(mfsWant){mfsWant=false;orient("portrait");MAPR=9/16;document.body.classList.remove("mfsb")}
   if(fgMode&&v!=="dash"&&v!=="fbook")exitForeign();
   if(v!=="dash")backTo=null;
   view=v;
