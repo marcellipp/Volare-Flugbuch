@@ -3831,7 +3831,7 @@ const _ph=()=>typeof mobQ!=="undefined"&&mobQ.matches;
 function glInit(){
   if(GLR!==undefined)return GLR;GLR=false;
   try{
-    const cv=document.createElement("canvas"),gl=cv.getContext("webgl2",{antialias:!_ph(),alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl){GLDIAG="WebGL 2 ist auf diesem Gerät nicht verfügbar.";return GLR}
+    const cv=document.createElement("canvas"),gl=cv.getContext("webgl2",{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl){GLDIAG="WebGL 2 ist auf diesem Gerät nicht verfügbar.";return GLR}
     cv.addEventListener("webglcontextlost",e=>{e.preventDefault();GLDIAG="Der WebGL-Speicher ging verloren (Gerät knapp an Speicher). Seite neu laden.";GLR=false;try{if(typeof later==="function")later()}catch(_){}});
     const mk=(t,src)=>{const q=gl.createShader(t);gl.shaderSource(q,src);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(q));return q};
     const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,GL_VS));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,GL_FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error("link");
