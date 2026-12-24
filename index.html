@@ -4299,7 +4299,7 @@ function glBud(R,w,h,P){
 gl.uniform3f(BU.uP0,it.x,it.y,it.z);gl.uniform2f(BU.uHB,Math.cos(it.hb),Math.sin(it.hb));gl.uniform1f(BU.uSC,it.SC);gl.uniform1f(BU.uRl,it.rl||0);gl.uniform1f(BU.uPt,it.pt||0);
     /* eigener Dummy-Schirm: Oberseite rot, Ränder und Ohren in der Flugbuch-Farbe */if(it.own)pl={main:[.93,.2,.2],acc:pl.main,pale:[.97,.68,.68],mint:pl.mint};gl.uniform3fv(BU.uMain,pl.main);gl.uniform3fv(BU.uAcc,pl.acc);gl.uniform3fv(BU.uPale,pl.pale);
     gl.bindVertexArray(BUDM.vao);
-    for(const G of BUDM.groups){const g=G.g;if(it.canopy&&g.key!=="wt"&&g.key!=="wb")continue;gl.uniform1f(BU.uMat,g.mat);gl.uniform3fv(BU.uCol,g.pal?pl[g.pal]:(g.col||[1,1,1]));gl.uniform1f(BU.uSpec,g.spec);gl.uniform1f(BU.uSh,g.sh);gl.uniform1f(BU.uStr,g.str);gl.uniform1f(BU.uAxis,g.axis);
+    for(const G of BUDM.groups){const g=G.g;if(it.canopy&&g.mat!==1&&g.mat!==2)continue;gl.uniform1f(BU.uMat,g.mat);gl.uniform3fv(BU.uCol,g.pal?pl[g.pal]:(g.col||[1,1,1]));gl.uniform1f(BU.uSpec,g.spec);gl.uniform1f(BU.uSh,g.sh);gl.uniform1f(BU.uStr,g.str);gl.uniform1f(BU.uAxis,g.axis);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,G.ib);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_INT,0)}
     const lc=[[.3,.31,.34],[.12,.12,.14],[.9,.35,.55]];
     if(it.px>=60&&!it.canopy)BUDM.lines.forEach((L,i)=>{if(!L)return;gl.bindVertexArray(L.lv);gl.uniform1f(BU.uMat,0);gl.uniform3fv(BU.uCol,lc[i]);gl.uniform1f(BU.uSpec,0);gl.drawArrays(gl.LINES,0,L.n)});
@@ -4643,7 +4643,7 @@ function make3D(f,o){
       E=[pv[0]+v[0],pv[1]+v[1],pv[2]+v[2]];
       try{const gz=terH(d,E[0],E[1]);if(isFinite(gz)&&gz>-1e8&&E[2]<gz+8)E[2]=gz+8}catch(e){}
     }
-    const yw=ywo+lkY*(1-chb),pitch=Math.max(-50*Math.PI/180,Math.min(80*Math.PI/180,pko+lkP*(1-chb))),Dp=6,R0=Math.max(Math.hypot(d.hx,d.hy),(d.z1-d.base)/2)*.72,cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const yw=ywo+lkY*(1-chb),pitch=Math.max(-(50+36*(1-chb))*Math.PI/180,Math.min(80*Math.PI/180,pko+lkP*(1-chb))),Dp=6,R0=Math.max(Math.hypot(d.hx,d.hy),(d.z1-d.base)/2)*.72,cp=Math.cos(pitch),sp=Math.sin(pitch);
     return{yaw:yw,pitch,zoom:R0*2.35/Dp,ex:1,px:0,py:0,tx:E[0]+Dp*cp*Math.sin(yw)-d.cx,ty:E[1]+Dp*cp*Math.cos(yw)-d.cy,tz:E[2]-Dp*sp-d.cz}
   };
   /* Ab Abspielgeschwindigkeit 5: Kurs ohne Thermikkreise. Im Kreisflug dreht die Blickrichtung gleichmässig (smoothstep) von der Einflug- zur Abflugrichtung */
@@ -5003,7 +5003,7 @@ function make3D(f,o){
   cv.addEventListener("pointermove",e=>{
     if(ptr.has(e.pointerId)){
       const p0=ptr.get(e.pointerId),r=cv.getBoundingClientRect();
-      if(ptr.size===1&&pilotOk()&&glInit()&&f.ter){const dx=e.clientX-p0[0],dy=e.clientY-p0[1];lkY=Math.max(-Math.PI,Math.min(Math.PI,lkY+dx*.006));lkP=Math.max(chT?-1.6:-1,Math.min(1.2,lkP+dy*.004));draw()}
+      if(ptr.size===1&&pilotOk()&&glInit()&&f.ter){const dx=e.clientX-p0[0],dy=e.clientY-p0[1];lkY=Math.max(-Math.PI,Math.min(Math.PI,lkY+dx*.006));lkP=Math.max(chT?-1.6:-1.5,Math.min(1.2,lkP+dy*.004));draw()}
       else if(ptr.size===1){const dx=e.clientX-p0[0],dy=e.clientY-p0[1];if(Math.abs(dx)+Math.abs(dy)>0){
         if(e.shiftKey||e.ctrlKey||(e.buttons&4)){panBy(dx,dy)}
         else if(e.buttons&2){const d=prep();if(d){const K=cam(d,cv.clientWidth,cv.clientHeight),k=K.F/K.D,span=Math.max(300,d.z1-d.base);st.tz=Math.max(-span,Math.min(span,st.tz-dy*2*span/Math.max(200,cv.clientHeight)));zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}}
