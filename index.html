@@ -4552,7 +4552,7 @@ function make3D(f,o){
     return v};
   const ckL0=(a,b)=>prefs.lang==="en"?b:a;
   let pil=false;try{pil=localStorage.getItem("fb_v3pil")==="1"}catch(e){}
-  let inPil=false,pilH=null,pilT=0,lkY=0,lkP=0,pilPos=null,dumP=null,chb=0,dumH=0,chd=70,chm=null,chT=false,btx=true,aimY=null,aimP=0,aimT=0,liftS=0,rlS=0,dumRl=0,fallT0=null,fallP=0;try{btx=localStorage.getItem("fb_btx")!=="0"}catch(e){}try{localStorage.removeItem("fb_chm")}catch(e){}try{const q=+localStorage.getItem("fb_chd");if(q>=12&&q<=400)chd=q}catch(e){}
+  let lookT=0,inPil=false,pilH=null,pilT=0,lkY=0,lkP=0,pilPos=null,dumP=null,chb=0,dumH=0,chd=70,chm=null,chT=false,btx=true,aimY=null,aimP=0,aimT=0,liftS=0,rlS=0,dumRl=0,fallT0=null,fallP=0;try{btx=localStorage.getItem("fb_btx")!=="0"}catch(e){}try{localStorage.removeItem("fb_chm")}catch(e){}try{const q=+localStorage.getItem("fb_chd");if(q>=12&&q<=400)chd=q}catch(e){}
   const pilotOk=()=>pil&&!!o.spd&&o.spd()<=30;
   /* weites Gelände und feineres Luftbild für die Pilotenansicht nachladen */
   const ensureP=()=>{
@@ -4611,6 +4611,8 @@ function make3D(f,o){
     /* Ab 5×: Verfolgerkamera. Kamera hängt (geglättet) chd m hinter und 35 % davon über dem Track (Mausrad ändert chd), der eigene Track fliegt als Dummy */
     chb=(o.playing&&o.playing())?chb+((chase?1:0)-chb)*(1-Math.exp(-dt/.45)):(chase?1:0);
     dumP=chb>.002?posSm(d,fr,wD):c0;
+    /* Cockpit: nach kurzer Zeit ohne Wischen schwenkt der Blick sanft zurück nach vorne (leicht nach unten) */
+    if(chb<.5&&(lkY||lkP)&&now-lookT>2500){const kk=1-Math.exp(-dt/.7);lkY-=lkY*kk;lkP-=lkP*kk;if(Math.abs(lkY)<.004&&Math.abs(lkP)<.004)lkY=lkP=0;else later()}
     let E=c0,pb=6*Math.PI/180,ywo=pilH,pko=pb;
     if(chb>.002){
       hdgSm(d);const S=posSm(d,fr),spN=o.spd?o.spd():1,ek=a=>1-Math.exp(-dt/a),wp=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -5003,7 +5005,7 @@ function make3D(f,o){
   cv.addEventListener("pointermove",e=>{
     if(ptr.has(e.pointerId)){
       const p0=ptr.get(e.pointerId),r=cv.getBoundingClientRect();
-      if(ptr.size===1&&pilotOk()&&glInit()&&f.ter){const dx=e.clientX-p0[0],dy=e.clientY-p0[1];lkY=Math.max(-Math.PI,Math.min(Math.PI,lkY+dx*.006));lkP=Math.max(chT?-1.6:-1.5,Math.min(1.2,lkP+dy*.004));draw()}
+      if(ptr.size===1&&pilotOk()&&glInit()&&f.ter){const dx=e.clientX-p0[0],dy=e.clientY-p0[1];lookT=performance.now();lkY=Math.max(-Math.PI,Math.min(Math.PI,lkY+dx*.006));lkP=Math.max(chT?-1.6:-1.5,Math.min(1.2,lkP+dy*.004));draw()}
       else if(ptr.size===1){const dx=e.clientX-p0[0],dy=e.clientY-p0[1];if(Math.abs(dx)+Math.abs(dy)>0){
         if(e.shiftKey||e.ctrlKey||(e.buttons&4)){panBy(dx,dy)}
         else if(e.buttons&2){const d=prep();if(d){const K=cam(d,cv.clientWidth,cv.clientHeight),k=K.F/K.D,span=Math.max(300,d.z1-d.base);st.tz=Math.max(-span,Math.min(span,st.tz-dy*2*span/Math.max(200,cv.clientHeight)));zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}}
