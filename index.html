@@ -1758,7 +1758,7 @@ const BASES={
   esri:{n:"Esri Topo",u:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",a:"© Esri, USGS, NOAA, HERE, Garmin",mz:16},
   topo:{n:"OpenTopoMap",u:"https://tile.opentopomap.org/{z}/{x}/{y}.png",a:"© OpenTopoMap, OSM, SRTM",mz:17}
 };
-try{const c=localStorage.getItem("fb_acol");if(["flug","jahr","eins"].includes(c))allCol=c;const o=parseFloat(localStorage.getItem("fb_mop"));if(o>=.1&&o<=1)document.documentElement.style.setProperty("--mop",o)}catch(e){}
+try{const c=localStorage.getItem("fb_acol");if(["flug","jahr","eins"].includes(c))allCol=c;localStorage.removeItem("fb_mop")}catch(e){}
 function grpBox(title,key,def){
   let open=def;try{const v=localStorage.getItem("fb_pg_"+key);if(v!==null)open=v==="1"}catch(e){}
   const box=el("div","pgrp"),h=el("button","pgh"),b=el("div","pgb"),a=el("i","");h.type="button";h.append(el("span","",title),a);
@@ -1767,13 +1767,10 @@ function grpBox(title,key,def){
   box.append(h,b);return{box,body:b};
 }
 function baseSel(pill){
-  const w=el(pill?"div":"span",pill?"v3vs mpill":"msel"),l=el(pill?"span":"label",pill?"vl":"",pill?"Transparenz":"Kartentransparenz"),q=el("input"),v=el(pill?"output":"output",pill?"vo":"");if(pill)q.className="vr";q.type="range";q.min=10;q.max=100;q.step=5;q.id="sel_mop"+(++baseSel.n);l.htmlFor=q.id;
-  const cur=()=>Math.round((parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mop"))||1)*100);
-  const show=()=>{v.textContent=(100-+q.value)+" %"};q.value=cur();show();
-  q.oninput=()=>{document.documentElement.style.setProperty("--mop",q.value/100);try{localStorage.setItem("fb_mop",q.value/100)}catch(e){}show();if(window.__v3redraw)window.__v3redraw()};
+  const w=el(pill?"div":"span",pill?"v3vs mpill":"msel");
   const sb=el("select","mbase");sb.title=sb.ariaLabel="Hintergrundkarte";for(const k of Object.keys(BASES)){const o=el("option","",BASES[k].n);o.value=k;sb.append(o)}sb.value=BASES[mapBase]?mapBase:"esri";
   sb.onchange=()=>{mapBase=sb.value;try{localStorage.setItem("fb_base",mapBase)}catch(e){}KEEPP=PLAYS?PLAYS():null;rdKeep()};
-  w.append(sb,l,q,v);if(pill)["pointerdown","pointermove","mousedown","touchstart","dblclick","wheel","click"].forEach(t=>w.addEventListener(t,e=>e.stopPropagation(),{passive:true}));return w;
+  w.append(sb);if(pill)["pointerdown","pointermove","mousedown","touchstart","dblclick","wheel","click"].forEach(t=>w.addEventListener(t,e=>e.stopPropagation(),{passive:true}));return w;
 }
 baseSel.n=0;
 const fcol=i=>"hsl("+Math.round((i*137.508)%360)+","+(i%2?72:84)+"%,"+(i%3===1?38:46)+"%)";
@@ -4302,10 +4299,10 @@ function glBud(R,w,h,P){
 gl.uniform3f(BU.uP0,it.x,it.y,it.z);gl.uniform2f(BU.uHB,Math.cos(it.hb),Math.sin(it.hb));gl.uniform1f(BU.uSC,it.SC);gl.uniform1f(BU.uRl,it.rl||0);gl.uniform1f(BU.uPt,it.pt||0);
     /* eigener Dummy-Schirm: Oberseite rot, Ränder und Ohren in der Flugbuch-Farbe */if(it.own)pl={main:[.93,.2,.2],acc:pl.main,pale:[.97,.68,.68],mint:pl.mint};gl.uniform3fv(BU.uMain,pl.main);gl.uniform3fv(BU.uAcc,pl.acc);gl.uniform3fv(BU.uPale,pl.pale);
     gl.bindVertexArray(BUDM.vao);
-    for(const G of BUDM.groups){const g=G.g;gl.uniform1f(BU.uMat,g.mat);gl.uniform3fv(BU.uCol,g.pal?pl[g.pal]:(g.col||[1,1,1]));gl.uniform1f(BU.uSpec,g.spec);gl.uniform1f(BU.uSh,g.sh);gl.uniform1f(BU.uStr,g.str);gl.uniform1f(BU.uAxis,g.axis);
+    for(const G of BUDM.groups){const g=G.g;if(it.canopy&&g.key!=="wt"&&g.key!=="wb")continue;gl.uniform1f(BU.uMat,g.mat);gl.uniform3fv(BU.uCol,g.pal?pl[g.pal]:(g.col||[1,1,1]));gl.uniform1f(BU.uSpec,g.spec);gl.uniform1f(BU.uSh,g.sh);gl.uniform1f(BU.uStr,g.str);gl.uniform1f(BU.uAxis,g.axis);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,G.ib);gl.drawElements(gl.TRIANGLES,G.n,gl.UNSIGNED_INT,0)}
     const lc=[[.3,.31,.34],[.12,.12,.14],[.9,.35,.55]];
-    if(it.px>=60)BUDM.lines.forEach((L,i)=>{if(!L)return;gl.bindVertexArray(L.lv);gl.uniform1f(BU.uMat,0);gl.uniform3fv(BU.uCol,lc[i]);gl.uniform1f(BU.uSpec,0);gl.drawArrays(gl.LINES,0,L.n)});
+    if(it.px>=60&&!it.canopy)BUDM.lines.forEach((L,i)=>{if(!L)return;gl.bindVertexArray(L.lv);gl.uniform1f(BU.uMat,0);gl.uniform3fv(BU.uCol,lc[i]);gl.uniform1f(BU.uSpec,0);gl.drawArrays(gl.LINES,0,L.n)});
     gl.bindVertexArray(null)}
 }
 function glDraw(d,w,h,dpr,P){
@@ -4635,6 +4632,9 @@ function make3D(f,o){
       dumRl=rlS;
       /* Nach der Landung fällt der Schirm in gut 2 s nach hinten */
       if(fr>=.9995){if(fallT0==null)fallT0=now;const pp=Math.min(1,(now-fallT0)/2600);fallP=pp*pp;if(pp<1)later()}else{fallT0=null;fallP=0}}
+    if(chb<=.002){/* Cockpit: Querneigung der Kappe aus der Drehrate des Tracks */
+      hdgSm(d);const Ua=hdgU.get(d.X);if(Ua){const dts=f.dur/Math.max(1,N-1),w4=Math.max(1,Math.round(4/dts)),qi=Math.round(fr*(N-1)),ia=Math.max(0,qi-w4),ib=Math.min(N-1,qi+w4);if(ib>ia){const om=(Ua[ib]-Ua[ia])/((ib-ia)*dts),vv=Math.hypot(d.X[ib]-d.X[ia],d.Y[ib]-d.Y[ia])/((ib-ia)*dts);rlS+=(Math.max(-.75,Math.min(.75,Math.atan(om*vv/9.81)))-rlS)*(1-Math.exp(-dt/.3))}}
+      dumRl=rlS;fallP=0}
     if(chb>.002&&(lkY||lkP)){
       const pv=[dumP[0],dumP[1],dumP[2]+4],u=[Math.sin(ywo),Math.cos(ywo)];let v=[E[0]-pv[0],E[1]-pv[1],E[2]-pv[2]];
       const a=v[0]*u[0]+v[1]*u[1],z=v[2],eps=Math.atan2(z,-a),th=Math.max(-60*Math.PI/180,Math.min(85*Math.PI/180,eps+lkP*chb))-eps,na=-((-a)*Math.cos(th)-z*Math.sin(th)),nz=z*Math.cos(th)+(-a)*Math.sin(th);
@@ -4713,7 +4713,7 @@ function make3D(f,o){
     const{cy,sy,cp,sp,R0,D,F,pr}=cam(d,w,h);
     const vis=d.TT&&!inPil?visOf(d,{D,cp,sp,sy,cy},d.X,d.Y,d.Z,d.N):null;
     if(inPil){const hy=h/2+16-F*Math.tan(st.pitch),sk=c.createLinearGradient(0,Math.min(0,hy-h*.7),0,Math.max(hy,h*.2));sk.addColorStop(0,"#3f8fe0");sk.addColorStop(1,"#bfe3fb");c.fillStyle=sk;c.fillRect(0,0,w,h)}
-    const budIt=(()=>{const items=[],all=[];items.all=all;if(!(inPil&&o.t0!=null&&pilPos&&((d.B&&d.B.length)||chb>.02)))return items;const hf0=o.hf();
+    const budIt=(()=>{const items=[],all=[];items.all=all;if(!(inPil&&o.t0!=null&&pilPos))return items;const hf0=o.hf();
         const hz=(()=>{const q=o.uf?o.uf():hf0;return q==null?0:q})(),TT0=o.t0+hz*o.tdur*1000,eye=[d.cx+st.tx-D*cp*sy,d.cy+st.ty-D*cp*cy,d.cz+st.tz+D*sp];
         for(const b of d.B||[]){
           const a=budAt(b.src,TT0);if(!a)continue;const fr=Math.max(0,Math.min(1,(TT0-b.src.ts)/Math.max(1,(b.src.dur||f.dur)*1000)));
@@ -4724,9 +4724,11 @@ function make3D(f,o){
           let hid=false;if(d.TT){for(let k=1;k<=14;k++){const t=k/15,px=eye[0]+(x-eye[0])*t,py=eye[1]+(y-eye[1])*t,pz=eye[2]+(z-eye[2])*t;if(terH(d,px,py)>pz+3){hid=true;break}}}
           if(!hid)items.push({b,x,y,z,hb,dist,rl});
         }
+        /* Cockpit: beim Blick nach oben ist die Kappe über dem Kopf sichtbar (nur Kappe, ohne Leinen und Gurtzeug) */
+        if(chb<=.02)items.push({own:true,canopy:true,b:{col:acc,name:""},x:pilPos[0],y:pilPos[1],z:pilPos[2],hb:pilH,rl:dumRl,pt:0,dist:0});
         if(chb>.02)items.push({own:true,b:{col:acc,name:""},x:dumP[0],y:dumP[1],z:dumP[2],hb:dumH,rl:dumRl,pt:fallP*1.5,dist:Math.hypot(dumP[0]-eye[0],dumP[1]-eye[1],dumP[2]-eye[2])});
         items.sort((p1,p2)=>p2.dist-p1.dist);
-        for(const it of items){const pc=pr(it.x,it.y,it.z+.4);it.px=F*11/pc[2];it.SC=pc[2]>3?Math.max(1,24/it.px):0}
+        for(const it of items){const pc=pr(it.x,it.y,it.z+.4);it.px=F*11/pc[2];it.SC=it.canopy?1:pc[2]>3?Math.max(1,24/it.px):0}
         return items})();
     if(d.TT){
       /* Gelände: mit WebGL (Tiefenpuffer, Textur), sonst Felder von hinten nach vorne */
