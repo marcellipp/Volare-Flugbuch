@@ -4641,7 +4641,11 @@ function make3D(f,o){
     let thIn=null;
     if(chase&&!(lkY||lkP)){const sg=segC.get(d.X);if(sg){const qi=Math.round(fr*(N-1));for(const sgm of sg)if(qi>=sgm[0]&&qi<=sgm[1]){thIn=sgm;break}}
       if(thIn){const H=hdgSm(d);if(H)tg=H[Math.max(0,thIn[0]-1)];
-        if(thD!==d.X){thD=d.X;thCache=new Map()}let cc=thCache.get(thIn[0]);if(!cc){let sx=0,sy2=0,sz=0,n=0;for(let i=thIn[0];i<=thIn[1];i++){sx+=d.X[i];sy2+=d.Y[i];sz+=d.Z[i];n++}cc=null;if(n){const mx=sx/n,my=sy2/n;let sr=0,mr=0;for(let i=thIn[0];i<=thIn[1];i++){const r=Math.hypot(d.X[i]-mx,d.Y[i]-my);sr+=r;if(r>mr)mr=r}cc=[mx,my,sz/n,Math.max(sr/n*1.2,mr*.8)]}thCache.set(thIn[0],cc)}if(cc){thCen=cc;thR=cc[3]}}}
+        {const dts0=f.dur/Math.max(1,N-1),w=Math.max(2,Math.round(20/dts0)),qc=Math.round(fr*(N-1)),a0=Math.max(0,qc-w),b0=Math.min(N-1,qc+w);let sx=0,sy2=0,n=0;
+          for(let i=a0;i<=b0;i++){sx+=d.X[i];sy2+=d.Y[i];n++}
+          if(n){const mx=sx/n,my=sy2/n;let sr=0,mr=0;for(let i=a0;i<=b0;i++){const r=Math.hypot(d.X[i]-mx,d.Y[i]-my);sr+=r;if(r>mr)mr=r}
+            /* Mitte und Radius laufen mit dem Wind mit (gleitendes Fenster ±20 s), die Kamera bleibt so ruhig und der Kreis im Bild */
+            const nc=[mx,my,0,Math.max(sr/n*1.15,mr*.85)];thCen=thCen&&thS>.05?[thCen[0]+(nc[0]-thCen[0])*(1-Math.exp(-Math.min(1,(performance.now()-pilT)/1000)/2)),thCen[1]+(nc[1]-thCen[1])*(1-Math.exp(-Math.min(1,(performance.now()-pilT)/1000)/2)),0,thCen[3]+(nc[3]-thCen[3])*(1-Math.exp(-Math.min(1,(performance.now()-pilT)/1000)/2))]:nc;thR=thCen[3]}}}}
     const now=performance.now(),dt=Math.min(1,(now-pilT)/1000);
     {const hp=pilH;if(pilH==null||now-pilT>1000||tg==null)pilH=tg;else{let df=tg-pilH;df=Math.atan2(Math.sin(df),Math.cos(df));pilH+=df*(1-Math.exp(-dt/(chase?2.8:fast?.9:.5)))}
     /* Nach dem Umschwenken bleibt die Blickrichtung in der Welt gleich: dreht der Schirm (Thermik), wandert der Kamerawinkel gegenläufig mit */
@@ -4659,7 +4663,7 @@ function make3D(f,o){
       thS+=(((thIn&&thCen)?1:0)-thS)*(1-Math.exp(-dt/1.2));
       const S=thCen&&thS>.002?[S0[0]+(thCen[0]-S0[0])*thS,S0[1]+(thCen[1]-S0[1])*thS,S0[2]]:S0;
       /* Kamera hängt hinter der geglätteten Bahn, immer 19,5° über dem Dummy */
-      const Rh0=chd*(1+Math.min(.35,Math.max(0,(spN-5)*.012))),Rh=Rh0+Math.max(0,thR*5+40-Rh0)*thS,up=Math.max(5,Rh*Math.tan(19.5*Math.PI/180)),az=pilH+Math.PI;
+      const Rh0=chd*(1+Math.min(.35,Math.max(0,(spN-5)*.012))),Rh=Rh0+(Math.max(55,Math.min(170,thR*3+25))-Rh0)*thS,up=Math.max(5,Rh*Math.tan(19.5*Math.PI/180)),az=pilH+Math.PI;
       const Ec=[S[0]+Math.sin(az)*Rh,S[1]+Math.cos(az)*Rh,S[2]+up];
       /* Blickpunkt: Dummy, bei hoher Geschwindigkeit eher die geglättete Bahn */
       const aw=Math.max(.3,Math.min(1,1.25-spN*.04)),Tg=[S[0]+(dumP[0]-S[0])*aw,S[1]+(dumP[1]-S[1])*aw,S[2]+(dumP[2]+4-S[2])*aw];
