@@ -710,6 +710,15 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 .mfs.osh:has(.v3:not([hidden])) .mrow>.optrow,.mfs.osh:has(.v3:not([hidden])) .mrow>.v3side:not([hidden]){position:absolute;right:108px;top:8px;width:min(400px,44vw);max-height:calc(100dvh - 16px);overflow:auto;display:block;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .mfs.osh:has(.v3:not([hidden])) .mapR{position:absolute;left:8px;top:8px;width:min(400px,44vw);max-height:calc(100dvh - 16px);z-index:40;border:1px solid var(--line);border-radius:12px}
 }
+#bgbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.08);font-size:.74rem;color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+#bgbar[hidden]{display:none}#bgbar .bgl{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;min-height:30px;white-space:nowrap;overflow:hidden}
+#bgbar .bgs{flex:1;overflow:hidden;text-overflow:ellipsis}#bgbar .bgc{color:var(--muted)}
+#bgbar .bgspin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:bgrot .9s linear infinite;flex:none}
+#bgbar.ok .bgspin{animation:none;border:0;width:auto;height:auto;color:var(--accent)}#bgbar.ok .bgspin::before{content:"\2713";font-weight:700}#bgbar.ok.er .bgspin::before{content:"!";color:var(--danger,#b3261e)}
+#bgbar .bgd{display:none;padding:2px 12px 8px;border-top:1px solid var(--line)}#bgbar.open .bgd{display:block}
+#bgbar .bgd div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}#bgbar .bgd .bge{color:var(--danger,#b3261e)}
+#bgbar .bgprog{height:2px;background:var(--line)}#bgbar .bgprog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+@keyframes bgrot{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1947,8 +1956,33 @@ const WXTRY=new Set(),WXFAIL=new Set(),DEMTRY=new Set(),DEMFAIL=new Set();
 const needWx=f=>!f.wx||f.wx.v!==2;
 const needDem=f=>!f.gnd&&!!f.pt&&f.pt.length>1;
 function compass(d){return["N","NO","O","SO","S","SW","W","NW"][Math.round(d/45)%8]}
+/* Hintergrundaufgaben sichtbar machen: Leiste unten, erscheint nach 1 s Aktivität */
+const BG=(()=>{
+  const T=new Map();let bar,st,cn,det,pr,showT=0,hideT=0,shown=false,open=false,errTot=0;
+  const L=(d,e)=>{try{return prefs&&prefs.lang==="en"?e:d}catch(x){return d}};
+  const mk=()=>{if(bar)return;bar=el("div");bar.id="bgbar";bar.hidden=true;bar.setAttribute("role","status");bar.setAttribute("aria-live","polite");
+    const l=el("div","bgl"),sp=el("span","bgspin");st=el("span","bgs");cn=el("span","bgc");l.append(sp,st,cn);det=el("div","bgd");pr=el("div","bgprog");pr.append(el("i"));
+    l.onclick=()=>{open=!open;bar.classList.toggle("open",open)};bar.append(pr,l,det);document.body.append(bar)};
+  const act=()=>[...T.values()].filter(x=>x.done<x.n);
+  const draw=()=>{if(!shown)return;mk();const a=act(),all=[...T.values()];
+    let tn=0,td=0;for(const x of all){tn+=x.n;td+=x.done}
+    pr.firstChild.style.width=(tn?Math.round(100*td/tn):0)+"%";
+    det.textContent="";for(const x of all){const r=el("div",x.err?"bge":"");r.append(el("span","",x.lab),el("span","",x.done+" / "+x.n+(x.err?" · "+x.err+L(" ohne Antwort"," no answer"):"")));det.append(r)}
+    if(a.length){bar.classList.remove("ok");st.textContent=a.map(x=>x.lab).join(" · ");cn.textContent=a.length===1?a[0].done+" / "+a[0].n:td+" / "+tn}
+    else{bar.classList.add("ok");bar.classList.toggle("er",all.some(x=>x.err));const e=all.reduce((q,x)=>q+x.err,0);st.textContent=e?e+L(" Abrufe ohne Antwort, später erneut versuchen"," requests got no answer, try again later"):L("Alles aktuell","All up to date");cn.textContent=""}
+  };
+  const upd=()=>{mk();const a=act();
+    if(a.length){clearTimeout(hideT);hideT=0;if(!shown&&!showT)showT=setTimeout(()=>{showT=0;if(act().length){shown=true;bar.hidden=false;draw()}},1000);else draw()}
+    else{if(showT){clearTimeout(showT);showT=0}if(shown){draw();clearTimeout(hideT);const e=[...T.values()].some(x=>x.err);hideT=setTimeout(()=>{shown=false;open=false;bar.classList.remove("open");bar.hidden=true;T.clear()},e?6000:2500)}else T.clear()}};
+  return{
+    add(k,lab,n){let x=T.get(k);if(!x||(x.done>=x.n&&!shown)){x={lab,n:0,done:0,err:0};T.set(k,x)}x.n+=(n==null?1:n);upd()},
+    fin(k,ok,n){const x=T.get(k);if(!x)return;x.done+=(n==null?1:n);if(ok===false)x.err++;upd()}
+  }})();
+function bgCat(u){return/bigdatacloud|nominatim|geocoding-api/.test(u)?["ort",L0("Orte","Places")]:/elevation/.test(u)?["ter",L0("Gelände","Terrain")]:/open-meteo/.test(u)?["wx",L0("Wetter","Weather")]:/velivole|paraglidingearth/.test(u)?["sp",L0("Startplätze","Launch sites")]:["net",L0("Daten","Data")]}
+function L0(d,e){try{return prefs&&prefs.lang==="en"?e:d}catch(x){return d}}
 async function jget(url){
-  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);const r=await fetch(url,{signal:ac.signal});clearTimeout(t);if(!r.ok)return null;return await r.json()}catch(e){return null}
+  const[ck,cl]=bgCat(url);BG.add(ck,cl);let ok=false;
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);const r=await fetch(url,{signal:ac.signal});clearTimeout(t);if(!r.ok)return null;const j=await r.json();ok=true;return j}catch(e){return null}finally{BG.fin(ck,ok)}
 }
 /* Wetter: Stundenwerte (Open-Meteo) am Startort für das ganze Flugfenster, dazu Wind auf Druckflächen (Höhen) */
 async function wxGet(f){
@@ -5973,6 +6007,7 @@ function igcWhy(txt,name){
 async function importFiles(files,opt){
   let ok=0,dup=0,bad=0,wr=0;const added=[];const probs=[];const wd=!fgMode&&!(opt&&opt.ids)&&dirH?await dirOk(true):false;
   if(fm&&!wd&&!fgMode){$("#msg").textContent="Kein Schreibzugriff auf den Flugbuch-Ordner – Import nicht möglich.";return}
+  BG.add("imp",L0("Flüge einlesen","Reading flights"),files.length);
   for(const file of files){
     try{
       const raw=await readText(file),f=parseIGC(raw);
@@ -5984,7 +6019,7 @@ async function importFiles(files,opt){
       applyIgc(f);f.raw=raw;f.name=file.name;if(fgMode){f.foreign=true;f.added=Date.now()+ok;added.push(f)}flights.push(f);touch(f);ok++;sel=f.id;
       if(wd){try{if(await dirWrite(f)==="new")wr++}catch(e){probs.push([file.name,prefs.lang==="en"?"Imported, but could not be written to the logbook folder (is access allowed?).":"Importiert, aber nicht in den Flugbuch-Ordner geschrieben (Zugriff erlaubt?)."])}}
       if(fm&&!fgMode)delete f.raw;
-    }catch(e){bad++;probs.push([file.name,(prefs.lang==="en"?"The file could not be read":"Die Datei konnte nicht gelesen werden")+(e&&e.message?" ("+e.message+")":"")+"."])}
+    }catch(e){bad++;probs.push([file.name,(prefs.lang==="en"?"The file could not be read":"Die Datei konnte nicht gelesen werden")+(e&&e.message?" ("+e.message+")":"")+"."])}finally{BG.fin("imp",true)}
   }
   flights.sort(fgMode?fgSort:(a,b)=>b.ts-a.ts);renderAll();if(ok&&view!=="dash"&&view!=="fbook")setView("dash");
   const p=[];if(ok)p.push(ok+" importiert");if(dup)p.push(dup+" schon vorhanden");if(wr)p.push(wr+" im Flugbuch-Ordner gespeichert");if(bad)p.push(bad+" nicht lesbar");
@@ -6736,7 +6771,7 @@ async function odSync(manual,atStart){
   if(odRun||!odAvail()||!odLS("fb_od_on"))return;
   if(fgMode){if(manual)odMsg(odL("Bitte zuerst zu «Meine Flüge» wechseln.","Please switch to “My flights” first."));return}
   if(!odReady)return;
-  odRun=true;odUi();clearTimeout(odTimer);
+  odRun=true;odUi();clearTimeout(odTimer);BG.add("od","OneDrive",1);let odOk=true;
   const st={dl:0,ul:0,del:0,upd:0,bad:0};let added=[],changed=false;
   try{
     for(let i=0;i<3;i++){
@@ -6753,6 +6788,7 @@ async function odSync(manual,atStart){
       else await odRender(added);
     }
   }catch(e){
+    odOk=false;
     if(e&&e.code==="relogin"){
       let tried=false;try{tried=!!sessionStorage.getItem("fb_od_try")}catch(x){}
       if(atStart&&!tried){try{sessionStorage.setItem("fb_od_try","1")}catch(x){}odRun=false;odLogin(true);return}
@@ -6760,7 +6796,7 @@ async function odSync(manual,atStart){
     }else if(e instanceof TypeError)odMsg(odL("OneDrive ist gerade nicht erreichbar. Der Abgleich wird später wiederholt.","OneDrive is not reachable right now. The sync will be retried later."));
     else if(e&&e.status===403)odMsg(odL("OneDrive hat den Zugriff verweigert. Bitte neu anmelden.","OneDrive denied access. Please sign in again."));
     else odMsg(odL("Abgleich mit OneDrive fehlgeschlagen: ","Sync with OneDrive failed: ")+(e&&e.message||e));
-  }finally{odRun=false;odUi()}
+  }finally{odRun=false;odUi();BG.fin("od",odOk)}
 }
 document.addEventListener("focusout",()=>{if(odLater){const a=odLater;setTimeout(()=>{if(odLater&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){odLater=false;odRender(a)}},400)}});
 function odUi(){
