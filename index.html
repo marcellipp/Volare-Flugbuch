@@ -4586,7 +4586,7 @@ function make3D(f,o){
     return v};
   const ckL0=(a,b)=>prefs.lang==="en"?b:a;
   let pil=false;try{pil=localStorage.getItem("fb_v3pil")==="1"}catch(e){}
-  let lookT=0,inPil=false,pilH=null,pilT=0,lkY=0,lkP=0,pilPos=null,dumP=null,chb=0,dumH=0,chd=70,chm=null,chT=false,btx=true,aimY=null,aimP=0,aimT=0,liftS=0,rlS=0,dumRl=0,fallT0=null,fallP=0;try{btx=localStorage.getItem("fb_btx")!=="0"}catch(e){}try{localStorage.removeItem("fb_chm")}catch(e){}try{const q=+localStorage.getItem("fb_chd");if(q>=12&&q<=400)chd=q}catch(e){}
+  let thS=0,thCen=null,thCache=new Map(),thD=null,lookT=0,inPil=false,pilH=null,pilT=0,lkY=0,lkP=0,pilPos=null,dumP=null,chb=0,dumH=0,chd=70,chm=null,chT=false,btx=true,aimY=null,aimP=0,aimT=0,liftS=0,rlS=0,dumRl=0,fallT0=null,fallP=0;try{btx=localStorage.getItem("fb_btx")!=="0"}catch(e){}try{localStorage.removeItem("fb_chm")}catch(e){}try{const q=+localStorage.getItem("fb_chd");if(q>=12&&q<=400)chd=q}catch(e){}
   const pilotOk=()=>pil&&!!o.spd&&o.spd()<=30;
   /* weites Gelände und feineres Luftbild für die Pilotenansicht nachladen */
   const ensureP=()=>{
@@ -4637,8 +4637,13 @@ function make3D(f,o){
     const wD=Math.max(2,(o.spd?o.spd():1)*.25),kd=Math.max(3,wD*1.5)/Math.max(1,f.dur),da=P(fr-kd),db=P(fr+kd);if(Math.hypot(db[0]-da[0],db[1]-da[1])>2)dumH=Math.atan2(db[0]-da[0],db[1]-da[1]);
     const fast=!!(o.spd&&o.spd()>=5),chase=chm!=null?chm===1:fast;chT=chase;
     if(fast||chase){const H=hdgSm(d);if(H){const q=fr*(N-1),i0=Math.floor(q),i1=Math.min(N-1,i0+1),t=q-i0;let df=H[i1]-H[i0];df=Math.atan2(Math.sin(df),Math.cos(df));tg=H[i0]+df*t}}
+    /* Verfolger im Kreisflug: Blickrichtung bleibt auf der Einflugrichtung stehen (Kamera dreht nicht mit), Zielpunkt ist die Thermikmitte */
+    let thIn=null;
+    if(chase&&!(lkY||lkP)){const sg=segC.get(d.X);if(sg){const qi=Math.round(fr*(N-1));for(const sgm of sg)if(qi>=sgm[0]&&qi<=sgm[1]){thIn=sgm;break}}
+      if(thIn){const H=hdgSm(d);if(H)tg=H[Math.max(0,thIn[0]-1)];
+        if(thD!==d.X){thD=d.X;thCache=new Map()}let cc=thCache.get(thIn[0]);if(!cc){let sx=0,sy2=0,sz=0,n=0;for(let i=thIn[0];i<=thIn[1];i++){sx+=d.X[i];sy2+=d.Y[i];sz+=d.Z[i];n++}cc=n?[sx/n,sy2/n,sz/n]:null;thCache.set(thIn[0],cc)}if(cc)thCen=cc}}
     const now=performance.now(),dt=Math.min(1,(now-pilT)/1000);
-    {const hp=pilH;if(pilH==null||now-pilT>1000||tg==null)pilH=tg;else{let df=tg-pilH;df=Math.atan2(Math.sin(df),Math.cos(df));pilH+=df*(1-Math.exp(-dt/(chase?1.6:fast?.9:.5)))}
+    {const hp=pilH;if(pilH==null||now-pilT>1000||tg==null)pilH=tg;else{let df=tg-pilH;df=Math.atan2(Math.sin(df),Math.cos(df));pilH+=df*(1-Math.exp(-dt/(chase?2.8:fast?.9:.5)))}
     /* Nach dem Umschwenken bleibt die Blickrichtung in der Welt gleich: dreht der Schirm (Thermik), wandert der Kamerawinkel gegenläufig mit */
     if(chase&&chb>.5&&lkY&&hp!=null&&pilH!=null&&now-pilT<=1000){let dh=pilH-hp;dh=Math.atan2(Math.sin(dh),Math.cos(dh));lkY=Math.atan2(Math.sin(lkY+dh),Math.cos(lkY+dh))}}
     pilT=now;if(pilH==null)return null;pilPos=[c0[0],c0[1],c0[2]];
@@ -4651,12 +4656,16 @@ function make3D(f,o){
     if(chb>.002){
       hdgSm(d);const S=posSm(d,fr),spN=o.spd?o.spd():1,ek=a=>1-Math.exp(-dt/a),wp=a=>Math.atan2(Math.sin(a),Math.cos(a));
       /* Kamera hängt hinter der geglätteten Bahn, immer 19,5° über dem Dummy */
-      const Rh=chd,up=Math.max(5,Rh*Math.tan(19.5*Math.PI/180)),az=pilH+Math.PI;
+      const Rh=chd*(1+Math.min(.35,Math.max(0,(spN-5)*.012))),up=Math.max(5,Rh*Math.tan(19.5*Math.PI/180)),az=pilH+Math.PI;
       const Ec=[S[0]+Math.sin(az)*Rh,S[1]+Math.cos(az)*Rh,S[2]+up];
       /* Blickpunkt: Dummy, bei hoher Geschwindigkeit eher die geglättete Bahn */
       const aw=Math.max(.3,Math.min(1,1.25-spN*.04)),Tg=[S[0]+(dumP[0]-S[0])*aw,S[1]+(dumP[1]-S[1])*aw,S[2]+(dumP[2]+4-S[2])*aw];
+      {const th=(thIn&&thCen)?1:0;thS+=(th-thS)*(1-Math.exp(-dt/1.2));
+        if(thS>.01&&thCen){const k=.6*thS;Tg[0]+=(thCen[0]-Tg[0])*k;Tg[1]+=(thCen[1]-Tg[1])*k;Tg[2]+=(thCen[2]-Tg[2])*k}
+        /* Vorausschau: der Blick geht etwas auf den kommenden Track */
+        if(!(lkY||lkP)&&thS<.99){const La=P(fr+4/Math.max(1,f.dur)),k=.3*(1-thS);Tg[0]+=(La[0]-Tg[0])*k;Tg[1]+=(La[1]-Tg[1])*k;Tg[2]+=(La[2]-Tg[2])*k}}
       /* Gelände: die Kamera steigt, wenn ein Hang die Sicht auf den Dummy verdeckt */
-      let lt=0;try{const g0=terH(d,Ec[0],Ec[1]);if(isFinite(g0)&&g0>-1e8)lt=Math.max(lt,g0+8-Ec[2]);for(let k2=1;k2<=6;k2++){const t=k2/7,gz=terH(d,Ec[0]+(Tg[0]-Ec[0])*t,Ec[1]+(Tg[1]-Ec[1])*t);if(isFinite(gz)&&gz>-1e8)lt=Math.max(lt,(gz+6-Tg[2]*t)/(1-t)-Ec[2])}}catch(e){}
+      let lt=0;try{const g0=terH(d,Ec[0],Ec[1]);if(isFinite(g0)&&g0>-1e8)lt=Math.max(lt,g0+20-Ec[2]);for(let k2=1;k2<=6;k2++){const t=k2/7,gz=terH(d,Ec[0]+(Tg[0]-Ec[0])*t,Ec[1]+(Tg[1]-Ec[1])*t);if(isFinite(gz)&&gz>-1e8)lt=Math.max(lt,(gz+6-Tg[2]*t)/(1-t)-Ec[2])}}catch(e){}
       lt=Math.max(0,Math.min(120,lt));liftS+=(lt-liftS)*ek(lt>liftS?.35:1.6);Ec[2]+=liftS;
       E=[c0[0]+(Ec[0]-c0[0])*chb,c0[1]+(Ec[1]-c0[1])*chb,c0[2]+(Ec[2]-c0[2])*chb];
       /* Blick: ruhig. Grosse Toleranz (der Dummy darf im Bild wandern), die Kamera führt erst bei grösserer Abweichung und sehr weich nach */
@@ -4852,6 +4861,16 @@ function make3D(f,o){
           c.globalAlpha=1-.4*dist/16000;c.strokeStyle="rgba(0,0,0,.6)";c.fillStyle="#fff";c.lineWidth=3;
           c.beginPath();c.moveTo(q[0],q[1]-2);c.lineTo(q[0],q[1]-11);c.lineWidth=1.2;c.strokeStyle="rgba(255,255,255,.85)";c.stroke();
           c.lineWidth=3;c.strokeStyle="rgba(0,0,0,.6)";c.strokeText(lb,q[0],q[1]-15);c.fillText(lb,q[0],q[1]-15);c.globalAlpha=1}
+      }
+      /* Verfolger: verblassende Spur hinter dem Piloten und kleine Anzeige */
+      if(chb>.5&&d.X&&d.N>8&&hf0!=null){
+        const N=d.N,dts=f.dur/Math.max(1,N-1),i1=Math.max(0,Math.min(N-1,Math.floor(hf0*(N-1)))),span=Math.max(2,Math.round(40/dts)),stp=Math.max(1,Math.round(span/60)),i0=Math.max(0,i1-span);
+        c.save();c.lineWidth=2.5;c.lineCap="round";let pv=null;
+        for(let i=i0;i<=i1;i+=stp){const q=pr(d.X[i],d.Y[i],d.Z[i]);if(q[2]<=3){pv=null;continue}if(pv){c.globalAlpha=.65*(i-i0)/Math.max(1,i1-i0);c.strokeStyle="#ffd24a";c.beginPath();c.moveTo(pv[0],pv[1]);c.lineTo(q[0],q[1]);c.stroke()}pv=q}
+        c.restore();
+        const a=Math.max(0,i1-Math.round(3/dts)),b=Math.min(N-1,i1+Math.round(3/dts));
+        if(b>a){const tt=(b-a)*dts,vs=(d.Z[b]-d.Z[a])/tt,gs=Math.hypot(d.X[b]-d.X[a],d.Y[b]-d.Y[a])/tt*3.6,txt=Math.round(pilPos[2])+" m  ·  "+Math.round(gs)+" km/h  ·  "+(vs>=0?"+":"−")+Math.abs(vs).toFixed(1).replace(".",",")+" m/s";
+          c.save();c.font="600 12px "+ff;c.textAlign="left";c.fillStyle="#fff";c.strokeStyle="rgba(0,0,0,.6)";c.lineWidth=3;c.lineJoin="round";c.strokeText(txt,12,74);c.fillText(txt,12,74);c.restore()}
       }
       /* Himmelsrichtung: dezentes Band, Richtung nur beim Kopfdrehen */
       {const tw=Math.min(w*.4,320),x0=w/2-tw/2,ty=22,span=100,xo=a=>{let df=dg(a-hd+180)-180;return w/2+df/(span/2)*(tw/2)};
