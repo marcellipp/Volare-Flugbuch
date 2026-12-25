@@ -2778,7 +2778,7 @@ function groupTable(key,groups,all){
       bd.append(tr);
       if(isO){
         const dr=el("tr","flrow"),dc=el("td");dc.colSpan=3;const ul=el("div","gfl");
-        g.l.slice().sort((x,y)=>y.ts-x.ts).forEach(f=>{const r=el("button","gf");r.type="button";r.title="Flug im Dashboard öffnen";
+        g.l.slice().sort((x,y)=>st.c===2?cmpV(x.dur,y.dur)*st.d||y.ts-x.ts:st.c===0?cmpV(x.site||"",y.site||"")*st.d||y.ts-x.ts:cmpV(x.ts,y.ts)*st.d).forEach(f=>{const r=el("button","gf");r.type="button";r.title="Flug im Dashboard öffnen";
           r.append(el("span","",fDate(f.ts)),el("span","s",(f.site||"–")+((key==="gtn"||key==="gpax")&&f.guest?" · Passagier: "+f.guest:"")),el("span","",fDur(f.dur)),el("span","",km(dsc(f))+(f.xc?" · "+dec(f.xc.pts,1)+" P":"")));
           r.onclick=()=>{sel=f.id;goFlight()};ul.append(r)});
         dc.append(ul);dr.append(dc);bd.append(dr);
@@ -2811,7 +2811,7 @@ function funFacts(L){
        const ev=gk/8.849,pct=v=>v.toLocaleString("de-CH",{maximumSignificantDigits:2});
        const space=[dec(ev,ev<10?1:0)+"×","so hoch wie der Mount Everest (8849 m)",
          "Höhengewinn gesamt: "+fmtKm(gk)+(nxt&&nxt[1]>8.849?" · bis "+nxt[0]+": noch "+fmtKm(nxt[1]-gk):"")];
-const F=[...(typeof mobQ!=="undefined"&&mobQ.matches?[]:[space]),
+const F=[
     [dec(km/40075*100,1)+" %","einer Erdumrundung","geflogene Strecke: "+dec(km,0)+" km"],
     [h>=48?dec(h/24,1)+" Tage":dec(h,1)+" Std.","in der Luft","ohne Pause aneinandergereiht"]];
   const o=el("div","facts");F.forEach(([a,b,c])=>{const d=el("div","fact");d.append(el("b","",a),el("span","",b),el("small","",c));d.title=c;o.append(d)});return o;
@@ -2890,7 +2890,7 @@ function barChart(items,label,cnt){
   items.forEach((it,i)=>{
     const h=it.v/mx*(H-pb-pt),x=pl+i*bw+bw*.18,w=bw*.64,y=H-pb-h;
     if(it.v>0)s+=`<rect class="bb" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${cnt?it.l+": "+it.n+" "+(en?(it.n===1?"flight":"flights"):(it.n===1?"Flug":"Flüge")):it.l+": "+dec(it.v,1)+" h, "+it.n+" Flüge"}</title></rect>`;
-    s+=`<text x="${(x+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${it.l}</text>`;
+    {const sl=/^\d{4}$/.test(String(it.l))&&n>7&&typeof mobQ!=="undefined"&&mobQ.matches?"’"+String(it.l).slice(2):it.l;s+=`<text x="${(x+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${sl}</text>`}
     if(it.v>0&&(i===top||n<=14))s+=`<text class="${i===top?"bv":"bv2"}" x="${(x+w/2).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle">${cnt?it.n:dec(it.v,1)}${i===top&&!cnt?" h":""}</text>`;
   });
   return s+"</svg>";
@@ -3341,6 +3341,7 @@ const catsS=roSort(cats,c=>c[0]);
 }
 /* Handy: Übersicht in Bereiche (Tabs) aufteilen, immer nur einer sichtbar */
 function mobStatSplit(S){
+  return;
   const kids=[...S.children].slice(1);if(kids.length<4)return;
   const G=[["ue","Überblick"],["vl","Verlauf"],["rk","Rekorde"],["or","Orte"],["me","Leute"]];
   const gof=t=>/Flugstunden|Flüge pro|Wann|Pro Jahr/.test(t)?"vl":/Beste Flüge/.test(t)?"rk":/Startplätze|Länder/.test(t)?"or":/Tandem|Flugbuddy/.test(t)?"me":null;
@@ -6229,7 +6230,7 @@ function drawReview(cv,title,D){
   c.fillStyle="#fff";c.textBaseline="alphabetic";
   c.font="600 38px "+F;c.fillStyle="rgba(255,255,255,.75)";c.fillText("MEIN FLUGBUCH",70,110);
   c.font="800 104px "+F;c.fillStyle="#fff";c.fillText(title,70,225);
-  const tiles=[["Flüge",String(D.n)],["Flugzeit",fDur(D.dur)],["Strecke",km(D.dist)],["Höhengewinn",Math.round(D.gain).toLocaleString("de-CH")+" m"]];
+  const tiles=[["Flüge",String(D.n)],["Flugzeit",fDur(D.dur)],["Strecke",km(D.dist)],["Ø pro Flug",D.n?fDur(D.dur/D.n):"–"]];
   tiles.forEach(([k,v],i)=>{const x=70+(i%2)*480,y=300+Math.floor(i/2)*190;
     c.fillStyle="rgba(255,255,255,.12)";c.beginPath();c.roundRect(x,y,450,160,24);c.fill();
     c.fillStyle="rgba(255,255,255,.7)";c.font="500 30px "+F;c.fillText(k,x+30,y+52);
@@ -6291,14 +6292,14 @@ function renderReview(S,L,scope){
   /* Kopf: farbiger Banner mit den wichtigsten Zahlen */
   const hero=el("div","rvhero"),bold=t=>el("b","",t);
   hero.append(el("div","rvey",isAll?"Alle Jahre · Zeitspanne":"Jahresrückblick"),el("div","rvbig",isAll?(()=>{const ys=L.map(fYear),a=Math.min(...ys),b=Math.max(...ys);return a===b?String(a):a+" – "+b})():scope));
-  {const hs=el("div","rvhs");[["Flüge",String(D.n)],["Flugzeit",fDur(D.dur)],["Strecke",km(D.dist)],["Höhengewinn",Math.round(D.gain).toLocaleString("de-CH")+" m"]].forEach(([k,v])=>{const c=el("div","rvhc");c.append(el("span","rvhv",v),el("span","rvhk",k));hs.append(c)});hero.append(hs)}
+  {const hs=el("div","rvhs");[["Flüge",String(D.n)],["Flugzeit",fDur(D.dur)],["Strecke",km(D.dist)],["Ø pro Flug",D.n?fDur(D.dur/D.n):"–"]].forEach(([k,v])=>{const c=el("div","rvhc");c.append(el("span","rvhv",v),el("span","rvhk",k));hs.append(c)});hero.append(hs)}
   {const tl=el("div","rvtools noexp"),pb=el("button","","⬇ Als PNG speichern");pb.type="button";pb.title="Die ganze Seite als Bild speichern";
     pb.onclick=async()=>{pb.disabled=true;const t0=pb.textContent;pb.textContent="Bild wird erstellt …";try{const bl=await pngOfNode(wrap);await(downloads||LOCALDL).save({filename:"Jahresrueckblick-"+(isAll?"alle-Jahre":scope)+".png",data:bl})}catch(e){dlg("Bild konnte nicht erstellt werden",el("p","","Dein Browser erlaubt das Erstellen des Bildes hier nicht ("+(e&&e.message||e)+"). Versuche es in Chrome oder Edge."),[{t:"Schliessen",cls:"yes"}])}pb.disabled=false;pb.textContent=t0};
     tl.append(pb);wrap.append(tl)}
   wrap.append(hero);
   const top=el("div","rvtop"),right=el("div");
   const lead=el("p","rvlead");
-  lead.append(isAll?"Insgesamt ":"Im Jahr "+scope+" ",bold(D.n+(D.n===1?" Flug":" Flüge")),D.days?" an ":"",D.days?bold(D.days+(D.days===1?" Flugtag":" Flugtagen")):"",", ",bold(fDur(D.dur))," in der Luft, ",bold(km(D.dist))," Strecke und ",bold(Math.round(D.gain).toLocaleString("de-CH")+" m")," Höhengewinn.");
+  lead.append(isAll?"Insgesamt ":"Im Jahr "+scope+" ",bold(D.n+(D.n===1?" Flug":" Flüge")),D.days?" an ":"",D.days?bold(D.days+(D.days===1?" Flugtag":" Flugtagen")):"",", ",bold(fDur(D.dur))," in der Luft und ",bold(km(D.dist))," Strecke.");
   if(D.sg)lead.append(" Am häufigsten warst du in ",bold(D.sg.name)," (",D.sg.n+(D.sg.n===1?" Flug":" Flüge"),")"+(D.gg?" und am liebsten mit dem ":"."),D.gg?bold(D.gg.name):"",D.gg?".":"");
   if(!isAll&&D.bm)lead.append(" Dein stärkster Monat war der ",bold(D.bm),".");
   right.append(lead);
