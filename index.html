@@ -806,18 +806,8 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
   <details class="insec" id="odSec"><summary>OneDrive-Abgleich</summary><div class="inbody">
     <p class="sub">Gleicht dein Flugbuch zwischen Handy und Computer über dein privates OneDrive ab. Das Flugbuch sieht dabei nur seinen eigenen Ordner im OneDrive-Ordner «Apps» und sonst nichts.</p>
     <p class="sub" id="odSt"></p>
-    <div class="gacts"><button type="button" id="odConn">Mit OneDrive verbinden</button><button type="button" id="odSync" hidden>Jetzt abgleichen</button><button type="button" id="odOff" hidden>Trennen</button></div>
+    <div class="gacts"><button type="button" id="odConn">Mit OneDrive verbinden</button><button type="button" id="odSync" hidden>Jetzt abgleichen</button><button type="button" id="odOff" hidden>Trennen</button><button type="button" id="odHelp">Anleitung</button></div>
     <p class="sub hint">Abgeglichen werden Flüge (mit IGC-Dateien), deine Eingaben, Startplätze, Ausrüstung und Flugreisen. Fotos und Videos zu Flügen werden noch nicht übertragen. Auf jedem Gerät: einmal verbinden, dann läuft der Abgleich beim Öffnen und nach Änderungen von selbst. Pro Eintrag gilt die jüngste Änderung.</p></div></details>
-  <details class="insec" id="cloudSec"><summary>Cloud und mehrere Geräte (Anleitung)</summary><div class="inbody">
-    <p class="cl">Deine Daten liegen nur auf deinem Gerät, nie auf einem Server von uns. Damit Handy und Computer dasselbe Flugbuch zeigen, hast du drei Möglichkeiten.</p>
-    <p class="cl"><b>1. OneDrive (automatisch, auch auf dem Handy)</b><br>Öffne oben «OneDrive-Abgleich» und tippe auf «Mit OneDrive verbinden». Melde dich mit deinem Microsoft-Konto an und erlaube den Zugriff. Wiederhole das einmal auf jedem Gerät. Danach läuft der Abgleich beim Öffnen und nach Änderungen von selbst. Das Flugbuch sieht nur seinen eigenen Ordner im OneDrive-Ordner «Apps».</p>
-    <p class="cl"><b>2. Google Drive, Dropbox, iCloud, Nextcloud und andere (über einen Ordner, nur Computer)</b><br>Installiere die Desktop-App deines Anbieters, sodass ein Ordner mit der Cloud synchronisiert wird. Lege darin einen Ordner «Flugbuch» an. Wähle ihn im Abschnitt «Flugbuch-Ordner» mit «Flugbuch-Ordner wählen» (Chrome oder Edge am Computer). Alle IGC-Dateien und Eingaben werden dort gespeichert, und der Anbieter gleicht sie mit deinen anderen Computern ab. Auf dem Handy gibt es diesen Ordnermodus nicht.</p>
-    <p class="cl"><b>3. Sicherungsdatei (von Hand, für alle Geräte und Anbieter)</b><br>Unter «Sicherung» erstellst du mit «Alles sichern» eine Datei und legst sie in deine Cloud oder schickst sie dir selbst. Auf dem anderen Gerät öffnest du sie mit «Aus Sicherung laden». Vorhandene Einträge bleiben, Neueres gewinnt. Die IGC-Dateien sind nicht enthalten, importiere sie dort bei Bedarf zusätzlich.</p>
-    <p class="cl hint">Tipp: Wähle pro Gerät nur einen Weg. Mach auch bei automatischem Abgleich ab und zu eine Sicherung.</p></div></details>
-  <details class="insec" id="fileSec"><summary>Flugbuch als Datei nutzen (offline)</summary><div class="inbody">
-    <p class="cl">Das ganze Flugbuch ist eine einzige HTML-Datei. Du kannst sie auf deinem Gerät speichern und auch ohne Internet und ohne den Link öffnen, falls die Webseite einmal nicht mehr erreichbar ist.</p>
-    <p class="cl"><b>So geht es:</b> Öffne die Seite im Browser am Computer und speichere sie mit «Seite speichern unter» (Strg+S oder Cmd+S) als «Nur HTML» oder «Webseite, nur HTML». Lege die Datei an einen sicheren Ort, zum Beispiel in deine Cloud. Zum Öffnen doppelklickst du sie. Das Laden von Wetter, Gelände und Startplätzen aus dem Internet geht in der lokalen Datei nur mit Internetverbindung.</p>
-    <p class="cl hint">Wichtig: Deine Flüge gehören nicht zur Datei, sondern liegen im Browser oder im Flugbuch-Ordner. Mach deshalb regelmässig eine Sicherung (siehe unten) und nutze nach Möglichkeit den Flugbuch-Ordner oder OneDrive.</p></div></details>
   <details class="insec"><summary>Sicherung</summary><div class="inbody">
     <p class="sub" id="dataBk"></p>
     <div class="gacts"><button id="bBackup" hidden title="Alle Flüge, Startplätze, Wetter und Wartungsdaten in einer Datei sichern">Alles sichern (Sicherungsdatei)</button><label class="btn" title="Sicherungsdatei einlesen (vorhandene Einträge bleiben, Neueres gewinnt)"><input type="file" id="restoreFile" accept=".json,application/json">Aus Sicherung laden</label></div>
@@ -5437,7 +5427,7 @@ function infoBlocks(){
   return[
     [T("Erste Schritte","Getting started"),[
     ["ol",[
-      T("Beim ersten Start wählst du den Flugbuch-Ordner (Chrome oder Edge am Computer), am besten den Ordner, in dem die HTML-Datei liegt. Dort liegen deine IGC-Dateien und Eingaben.","On first start you choose the logbook folder (Chrome or Edge on a computer), ideally the folder that contains the HTML file. Your IGC files and entries are stored there."),
+      T("Beim ersten Start wählst du den Flugbuch-Ordner (Chrome oder Edge am Computer), am besten den Ordner, in dem die HTML-Datei liegt. Dort liegen deine IGC-Dateien und Eingaben. Auf dem Handy gibt es keinen Ordner: Dort gleichst du über OneDrive ab (siehe «Handy und Computer abgleichen»).","On first start you choose the logbook folder (Chrome or Edge on a computer), ideally the folder that contains the HTML file. Your IGC files and entries are stored there. A phone has no folder: there you sync via OneDrive (see “Sync phone and computer”)."),
       T("Flüge importieren: IGC-Dateien in die Ablagefläche oder ins Fenster ziehen, oder auf die Fläche klicken. Flüge ohne IGC-Datei erfasst du mit «Flug ohne IGC erfassen» oder «Excel/CSV importieren».","Import flights: drag IGC files onto the drop area or into the window, or click the area. Flights without an IGC file: “Add flight without IGC” or “Import Excel/CSV”."),
       T("Dashboard: Flug wählen und Karte, 3D, Höhenprofil und Wetter ansehen. Mit ▶ spielst du den Flug ab.","Dashboard: pick a flight to see map, 3D, altitude profile and weather. ▶ plays the flight back."),
       T("Ergänze pro Flug Startplatz, Gleitschirm, Flugbuddys und Notizen.","Add launch site, glider, flight buddies and notes to each flight."),
@@ -5450,11 +5440,42 @@ function infoBlocks(){
       T("Statistik: Übersicht, Startplatz / Land, Rekorde, Gleitschirm und Jahresrückblick. Oben rechts wechselst du den Zeitraum.","Statistics: overview, launch site / country, records, glider and year review. Switch the period at the top right."),
       T("Ausrüstung: Schirme, Gurtzeuge, Notschirme, Wartung und Kosten.","Equipment: gliders, harnesses, reserves, maintenance and costs."),
       T("Einstellungen: Daten (Import, Sicherung, Ordner), Pilot und Darstellung (Name, Farbschema, Sprache) und diese Info.","Settings: data (import, backup, folder), pilot and appearance (name, colour scheme, language) and this info.")]]]],
-    [T("Wo liegen deine Daten?","Where is your data?"),[
-    ["p",T("Alles bleibt auf deinem Gerät. Die HTML-Datei enthält keine Flüge: Gibst du sie weiter, startet die andere Person leer.","Everything stays on your device. The HTML file contains no flights: if you pass it on, the other person starts empty.")],
+    [T("Handy und Computer abgleichen (OneDrive)","Sync phone and computer (OneDrive)"),[
+    ["p",T("Der Abgleich läuft über dein eigenes OneDrive. Nur so werden Handy und Computer automatisch auf demselben Stand gehalten. Das Flugbuch sieht dabei nur seinen eigenen Ordner im OneDrive-Ordner «Apps» und sonst nichts.","Syncing runs through your own OneDrive. It is the only way to keep phone and computer automatically up to date. The logbook only sees its own folder inside the OneDrive folder “Apps” and nothing else.")],
+    ["ol",[
+      T("Öffne «Einstellungen» ▸ «Daten» ▸ «OneDrive-Abgleich» und tippe auf «Mit OneDrive verbinden».","Open “Settings” ▸ “Data” ▸ “OneDrive sync” and tap “Connect to OneDrive”."),
+      T("Melde dich mit deinem Microsoft-Konto an und erlaube den Zugriff.","Sign in with your Microsoft account and allow access."),
+      T("Mach das einmal auf jedem Gerät. Danach läuft der Abgleich beim Öffnen und nach Änderungen von selbst. «Jetzt abgleichen» startet ihn von Hand.","Do this once on every device. After that the sync runs by itself when you open the logbook and after changes. “Sync now” starts it by hand.")]],
     ["ul",[
-      T("Flugbuch-Ordner (Chrome/Edge am Computer): normale Dateien in deinem Ordner. Zum Sichern kopierst du einfach den Ordner.","Logbook folder (Chrome/Edge on a computer): plain files in your folder. To back up, just copy the folder."),
-      T("Sicherung: Kopiere deinen Flugbuch-Ordner regelmässig an einen sicheren Ort, zum Beispiel auf eine externe Festplatte oder in die Cloud. Zusätzlich speichert «Einstellungen» ▸ «Daten» ▸ «Alles sichern» deine Eingaben und die Ausrüstung in einer Datei.","Backup: copy your logbook folder regularly to a safe place, for example an external drive or the cloud. In addition, «Settings» ▸ «Data» ▸ «Back up everything» saves your entries and equipment to one file.")]]]],
+      T("Abgeglichen werden Flüge (mit IGC-Dateien), deine Eingaben, Startplätze, Ausrüstung und Flugreisen. Fotos und Videos zu Flügen noch nicht.","Synced: flights (with IGC files), your entries, launch sites, equipment and trips. Photos and videos of flights are not synced yet."),
+      T("Wurde derselbe Eintrag auf zwei Geräten geändert, gilt die jüngste Änderung.","If the same entry was changed on two devices, the most recent change wins."),
+      T("Für den Abgleich brauchst du Internet.","You need internet for the sync.")]],
+    ["b",[T("Zum OneDrive-Abgleich","Go to OneDrive sync"),()=>{setView("data");const o=$("#odSec");if(o){o.open=true;o.scrollIntoView()}}]]]],
+    [T("Vom Flugbuch-Ordner zu OneDrive wechseln, ohne etwas zu verlieren","Switch from a logbook folder to OneDrive without losing anything"),[
+    ["p",T("Du nutzt schon einen Flugbuch-Ordner am Computer? Dann ersetzt OneDrive nichts. Das Flugbuch führt den Stand in deinem Ordner mit dem Stand in OneDrive zusammen und lädt zuerst deine vorhandenen Daten hoch. Wichtig: Verbinde zuerst das Gerät, das deine vollständigen Daten hat.","Already using a logbook folder on your computer? Then OneDrive replaces nothing. The logbook merges the state of your folder with the state in OneDrive and first uploads your existing data. Important: connect the device that has your complete data first.")],
+    ["ol",[
+      T("Sicherung machen: «Einstellungen» ▸ «Daten» ▸ «Alles sichern». Kopiere zusätzlich den ganzen Flugbuch-Ordner an einen sicheren Ort. So kannst du jederzeit zurück.","Make a backup: “Settings” ▸ “Data” ▸ “Back up everything”. Also copy the whole logbook folder to a safe place. That way you can always go back."),
+      T("Öffne das Flugbuch am Computer mit dem Flugbuch-Ordner. Prüfe, ob alle Flüge da sind, und merke dir die Anzahl (steht oben unter «Daten»).","Open the logbook on the computer with the logbook folder. Check that all flights are there and note the number (shown at the top under “Data”)."),
+      T("Verbinde dort OneDrive (siehe «Handy und Computer abgleichen») und tippe auf «Jetzt abgleichen». Warte, bis der Fortschrittsbalken unten fertig ist. Dabei werden deine Flüge mit den IGC-Dateien und deine Eingaben hochgeladen.","Connect OneDrive there (see “Sync phone and computer”) and tap “Sync now”. Wait until the progress bar at the bottom is done. Your flights with IGC files and your entries are uploaded."),
+      T("Kontrolliere am Computer die Anzahl der Flüge. Sie muss gleich geblieben sein.","Check the number of flights on the computer. It must be unchanged."),
+      T("Öffne das Flugbuch auf dem Handy, verbinde OneDrive und gleiche ab. Die Flüge erscheinen nach und nach.","Open the logbook on your phone, connect OneDrive and sync. The flights appear gradually."),
+      T("Weitere Computer: ebenfalls OneDrive verbinden. Der Flugbuch-Ordner kann dort weiter genutzt werden.","More computers: connect OneDrive there too. They can keep using their logbook folder.")]],
+    ["p",T("Gut zu wissen: Dein Flugbuch-Ordner bleibt bestehen, er wird nicht gelöscht. Fotos und Videos werden noch nicht abgeglichen, sie bleiben im Ordner. Fehlt nach dem Abgleich etwas, nutze «Aus Sicherung laden».","Good to know: your logbook folder stays, it is not deleted. Photos and videos are not synced yet; they stay in the folder. If something is missing after the sync, use “Load from backup”.")]]],
+    [T("Wo liegen deine Daten? Sicherung","Where is your data? Backup"),[
+    ["p",T("Alles bleibt auf deinem Gerät oder in deinem eigenen OneDrive. Die HTML-Datei enthält keine Flüge: Gibst du sie weiter, startet die andere Person leer.","Everything stays on your device or in your own OneDrive. The HTML file contains no flights: if you pass it on, the other person starts empty.")],
+    ["ul",[
+      T("Computer mit Flugbuch-Ordner (Chrome/Edge): normale Dateien in deinem Ordner. Zum Sichern kopierst du einfach den Ordner.","Computer with logbook folder (Chrome/Edge): plain files in your folder. To back up, just copy the folder."),
+      T("Handy: Die Daten liegen im Browser dieses Geräts. Löschst du die Browserdaten, sind sie weg. Schütze sie mit OneDrive oder einer Sicherungsdatei.","Phone: the data is in this device's browser. If you clear browser data, it is gone. Protect it with OneDrive or a backup file."),
+      T("Sicherungsdatei: «Einstellungen» ▸ «Daten» ▸ «Alles sichern» speichert deine Eingaben, Startplätze, Ausrüstung (mit Anhängen), Wetter und Pilot-Angaben in einer Datei. Nicht enthalten sind IGC-Dateien, Fotos und Videos. Lege sie in deine Cloud oder auf eine externe Festplatte.","Backup file: “Settings” ▸ “Data” ▸ “Back up everything” saves your entries, launch sites, equipment (with attachments), weather and pilot details to one file. IGC files, photos and videos are not included. Put it in your cloud or on an external drive."),
+      T("Wiederherstellen: «Aus Sicherung laden». Vorhandene Einträge bleiben, Neueres gewinnt.","Restore: “Load from backup”. Existing entries stay, newer ones win."),
+      T("Wichtig: Mach auch bei aktivem OneDrive ab und zu eine Sicherung.","Important: even with OneDrive on, make a backup now and then.")]]]],
+    [T("Flugbuch als Datei nutzen (offline)","Use the logbook as a file (offline)"),[
+    ["p",T("Das ganze Flugbuch ist eine einzige HTML-Datei. Speichere sie, damit du sie auch ohne Internet und ohne den Link öffnen kannst, falls die Webseite einmal nicht mehr erreichbar ist.","The whole logbook is a single HTML file. Save it so you can open it without internet and without the link if the website is ever unavailable.")],
+    ["ol",[
+      T("Öffne die Seite am Computer im Browser und wähle «Seite speichern unter» (Strg+S oder Cmd+S), als «Nur HTML».","Open the page in the browser on a computer and choose “Save page as” (Ctrl+S or Cmd+S), as “HTML only”."),
+      T("Lege die Datei an einen sicheren Ort, zum Beispiel in deine Cloud.","Put the file in a safe place, for example in your cloud."),
+      T("Zum Öffnen doppelklickst du sie. Wetter, Gelände und Startplätze aus dem Internet laden nur mit Internetverbindung.","Double-click it to open. Weather, terrain and launch sites from the internet only load with an internet connection.")]],
+    ["p",T("Deine Flüge gehören nicht zur Datei. Sie liegen im Browser, im Flugbuch-Ordner oder in OneDrive.","Your flights are not part of the file. They are in the browser, in the logbook folder or in OneDrive.")]]],
     [T("Update installieren","Installing an update"),[
     ["p",T("Neue Version? Öffne einfach die neue Datei. Deine Flüge bleiben erhalten, weil sie nicht in der Datei liegen.","New version? Just open the new file. Your flights are kept because they are not stored in the file.")],
     ["ol",[
@@ -5490,9 +5511,10 @@ function infoBlocks(){
     ["ul",[
       T("Karte: Mausrad oder Doppelklick zoomt, Ziehen verschiebt. In 3D drehst du mit der Maus und zoomst mit dem Mausrad.","Map: mouse wheel or double-click zooms, dragging pans. In 3D, rotate with the mouse and zoom with the wheel."),
       T("Die Rekord-Kacheln kannst du am Griff ⋮⋮ selbst anordnen.","You can reorder the record cards by their ⋮⋮ handle."),
-      T("Kartentransparenz und Farben stellst du direkt bei der Karte ein.","Map transparency and colours are set right at the map.")]]]]
+      T("Basiskarte und Farben stellst du direkt bei der Karte ein.","Base map and colours are set right at the map.")]]]]
   ];
 }
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#odHelp");if(b){setView("info");setTimeout(()=>{const d=$("#infSw");if(d){d.open=true;d.scrollIntoView()}},80)}});
 function infoRender(into,blocks){
   blocks.forEach(([t,x])=>{
     if(t==="h")into.append(el("h3","",x));
@@ -5585,7 +5607,7 @@ function renderInfo(){
   w.append(el("p","inlead",en?"A personal paragliding logbook in a single HTML file: no installation, no account, right in your browser.":"Ein persönliches Gleitschirm-Flugbuch in einer einzigen HTML-Datei: ohne Installation, ohne Konto, direkt im Browser."));
   w.append(el("p","insub",(en?"By Volaré · Version ":"Hersteller: Volaré · Version ")+APP_VERSION+" · "+(en?"as of ":"Stand: ")+INFO_V));
   if(!canDir)w.append(el("p","warn",en?"Your browser (e.g. Safari or Firefox) cannot use a logbook folder. Open the logbook in Chrome or Edge on a computer.":"Dein Browser (zum Beispiel Safari oder Firefox) kann keinen Flugbuch-Ordner verwenden. Öffne das Flugbuch in Chrome oder Edge am Computer."));
-  infoBlocks().forEach(([t,bl],i)=>{const d=el("details","insec");if(i===0)d.open=true;const sm=el("summary","",t);d.append(sm);const c=el("div","inbody");infoRender(c,bl);d.append(c);w.append(d);if(i===0)w.append(openGuideSec())});
+  infoBlocks().forEach(([t,bl],i)=>{const d=el("details","insec");if(i===2)d.id="infOd";if(i===3)d.id="infSw";if(i===0)d.open=true;const sm=el("summary","",t);d.append(sm);const c=el("div","inbody");infoRender(c,bl);d.append(c);w.append(d);if(i===0)w.append(openGuideSec())});
   const d=el("details","insec"),sm=el("summary","",(en?"What's new in version ":"Neu in Version ")+APP_VERSION),c=el("div","inbody"),u=el("ul");CHANGES.forEach(x=>u.append(el("li","",x)));c.append(u);d.append(sm,c);w.append(d);
   B.append(w);
 }
