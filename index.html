@@ -805,6 +805,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
     <p class="sub" id="odSt"></p>
     <div class="gacts"><button type="button" id="odConn">Mit OneDrive verbinden</button><button type="button" id="odSync" hidden>Jetzt abgleichen</button><button type="button" id="odOff" hidden>Trennen</button></div></div></details>
   <details class="insec"><summary>Flugbuch-Ordner (nur Computer)</summary><div class="inbody">
+    <div id="hlpDir"></div>
     <p class="sub" id="dataDir"></p>
     <div class="gacts"><button id="bDir" hidden title="Ordner für dein ganzes Flugbuch wählen. Dort liegen die IGC-Dateien und deine Eingaben (Flugbuddys, Startplätze, Notizen, Schirme in der Datei flugbuch-daten.json). Neue Flüge und Änderungen werden dort automatisch gespeichert.">Flugbuch-Ordner wählen</button><button id="bDirSync" hidden title="Neue IGC-Dateien aus dem Ordner einlesen">Mit Flugbuch-Ordner abgleichen</button><button id="bUnhide" hidden>Ausgeblendete Flüge einblenden</button></div></div></details>
   <details class="insec"><summary>Sichern und exportieren</summary><div class="inbody">
@@ -5444,20 +5445,49 @@ function infoBlocks(){
       T("Ergänze pro Flug Startplatz, Gleitschirm, Flugbuddys und Notizen.","Add launch site, glider, flight buddies and notes to each flight."),
       T("Unter «Ausrüstung» trägst du Gleitschirme, Gurtzeuge und Notschirme mit Checks und Packdaten ein.","Under “Equipment” you enter gliders, harnesses and reserves with checks and packing dates."),
       T("Sichere deine Daten (Abschnitt «Sichern und exportieren») und richte, wenn du ein Handy nutzt, OneDrive ein.","Back up your data (section “Back up and export”) and, if you use a phone, set up OneDrive.")]]]],
+  where:[T("Wo speichere ich meine Flüge?","Where do I store my flights?"),[
+    ["p",T("Deine Flüge bleiben immer bei dir. Du hast drei Möglichkeiten:","Your flights always stay with you. You have three options:")],
+    ["ul",[
+      T("Nur im Browser: Du musst nichts einrichten. Gut zum Ausprobieren. Die Flüge liegen nur auf diesem Gerät. Löschst du die Browserdaten, sind sie weg.","Browser only: nothing to set up. Good for trying it out. The flights are only on this device. If you clear browser data, they are gone."),
+      T("Flugbuch-Ordner (nur Computer): Deine Flüge liegen als normale Dateien in einem Ordner, den du selbst wählst. Du kannst ihn kopieren und sichern wie jeden Ordner.","Logbook folder (computer only): your flights are plain files in a folder you choose. You can copy and back it up like any folder."),
+      T("OneDrive (Handy und Computer): Alle deine Geräte zeigen automatisch dieselben Flüge.","OneDrive (phone and computer): all your devices automatically show the same flights.")]],
+    ["p",T("Unsere Empfehlung: Nutzt du nur den Computer, nimm den Flugbuch-Ordner. Willst du auch das Handy nutzen, richte OneDrive ein, und am Computer zusätzlich den Ordner. Die Anleitungen dazu findest du unten in den Abschnitten «Flugbuch-Ordner (nur Computer)» und «Handy und Computer abgleichen (OneDrive)».","Our recommendation: if you only use a computer, take the logbook folder. If you also want to use your phone, set up OneDrive, and on the computer the folder as well. The guides are below in the sections “Logbook folder (computer only)” and “Sync phone and computer (OneDrive)”.")]]],
+  dir:[
+    ["p",T("Das ist ein normaler Ordner auf deinem Computer. Darin liegen deine IGC-Dateien und eine Datei mit deinen Eingaben (Startplätze, Notizen, Schirme). Du siehst ihn im Datei-Explorer oder Finder und kannst ihn wie jeden Ordner kopieren.","This is a normal folder on your computer. It holds your IGC files and a file with your entries (launch sites, notes, gliders). You see it in File Explorer or Finder and can copy it like any folder.")],
+    ["p",T("Das brauchst du: einen Computer mit Google Chrome oder Microsoft Edge. Mit Safari, Firefox und Handy geht der Ordner nicht (am Handy nutzt du OneDrive).","You need: a computer with Google Chrome or Microsoft Edge. The folder does not work with Safari, Firefox or a phone (on a phone use OneDrive).")],
+    ["ol",[
+      T("Lege einen neuen Ordner an, zum Beispiel «Flugbuch» unter «Dokumente» (Rechtsklick ▸ «Neu» ▸ «Ordner»). Nimm nicht den Ordner «Downloads» oder den Desktop.","Create a new folder, for example “Flugbuch” under “Documents” (right-click ▸ “New” ▸ “Folder”). Do not use “Downloads” or the desktop."),
+      T("Öffne das Flugbuch in Chrome oder Edge.","Open the logbook in Chrome or Edge."),
+      T("Klicke unten auf «Flugbuch-Ordner wählen». Beim allerersten Start erscheint die Aufforderung von selbst.","Click “Choose logbook folder” below. On the very first start the prompt appears by itself."),
+      T("Wähle deinen neuen Ordner und bestätige mit «Ordner auswählen».","Pick your new folder and confirm with “Select folder”."),
+      T("Der Browser fragt, ob das Flugbuch Dateien ansehen und ändern darf. Bestätige mit «Dateien ansehen» und dann «Änderungen speichern».","The browser asks whether the logbook may view and change files. Confirm with “View files” and then “Save changes”."),
+      T("Fertig. Importiere jetzt deine IGC-Dateien (Abschnitt «Flüge hinzufügen»). Sie werden in den Ordner kopiert, deine Eingaben werden automatisch dort gespeichert.","Done. Now import your IGC files (section “Add flights”). They are copied into the folder and your entries are saved there automatically.")]],
+    ["ul",[
+      T("Bei jedem Start fragt der Browser aus Sicherheitsgründen erneut nach dem Zugriff. Tippe dann auf «Ordner freigeben» und wähle «Bei jedem Besuch zulassen». Das ist normal.","At every start the browser asks for access again for security reasons. Tap “Allow folder” and choose “Allow on every visit”. This is normal."),
+      T("Öffne das Flugbuch immer im selben Browser und mit demselben Ordner.","Always open the logbook in the same browser and with the same folder."),
+      T("Sichern: Kopiere den ganzen Ordner ab und zu an einen sicheren Ort.","Backup: now and then copy the whole folder to a safe place.")]]],
   od:[
     ["p",T("Auf dem Handy gibt es keinen Ordner für deine Flüge. Damit du dort dieselben Flüge siehst wie am Computer, gleicht das Flugbuch alles über dein eigenes OneDrive ab. Das ist der einzige automatische Weg.","A phone has no folder for your flights. To see the same flights there as on your computer, the logbook syncs everything through your own OneDrive. This is the only automatic way.")],
-    ["p",T("Das brauchst du: ein kostenloses Microsoft-Konto (wie bei Outlook oder OneDrive) und Internet.","You need: a free Microsoft account (as for Outlook or OneDrive) and internet.")],
+    ["p",T("Das brauchst du: ein kostenloses Microsoft-Konto (dasselbe wie für Outlook, Xbox oder OneDrive; ein neues erstellst du auf account.microsoft.com), Internet, und du musst das Flugbuch über den Link öffnen. Mit einer gespeicherten Datei funktioniert der Abgleich nicht.","You need: a free Microsoft account (the same as for Outlook, Xbox or OneDrive; you can create one at account.microsoft.com), internet, and you must open the logbook via the link. The sync does not work with a saved file.")],
+    ["p",T("Auf dem ersten Gerät (am besten dem, auf dem schon Flüge sind):","On the first device (ideally the one that already has flights):")],
     ["ol",[
-      T("Hast du schon Flüge am Computer? Dann beginne dort: Tippe unten auf «Mit OneDrive verbinden», melde dich an und erlaube den Zugriff. Warte, bis der Abgleich fertig ist (Fortschrittsbalken unten).","Already have flights on your computer? Start there: tap “Connect to OneDrive” below, sign in and allow access. Wait until the sync is done (progress bar at the bottom)."),
-      T("Öffne am Handy den Link zum Flugbuch und lege es auf den Startbildschirm (Browser-Menü ▸ «Zum Startbildschirm hinzufügen»).","On your phone open the link to the logbook and put it on the home screen (browser menu ▸ “Add to home screen”)."),
-      T("Öffne am Handy diesen Abschnitt und tippe auf «Mit OneDrive verbinden». Melde dich mit demselben Microsoft-Konto an und erlaube den Zugriff.","On the phone open this section and tap “Connect to OneDrive”. Sign in with the same Microsoft account and allow access."),
-      T("Warte kurz. Deine Flüge erscheinen nach und nach. Fertig.","Wait a moment. Your flights appear gradually. Done."),
-      T("Mehrere Geräte? Mach Schritt 3 auf jedem Gerät.","Several devices? Do step 3 on every device.")]],
+      T("Öffne das Flugbuch über den Link.","Open the logbook via the link."),
+      T("Tippe unten auf «Mit OneDrive verbinden».","Tap “Connect to OneDrive” below."),
+      T("Jetzt erscheint die Anmeldung von Microsoft. Gib dort deine E-Mail-Adresse und dein Passwort ein. Das macht Microsoft selbst, das Flugbuch sieht dein Passwort nie.","The Microsoft sign-in appears now. Enter your email address and password there. Microsoft handles this itself, the logbook never sees your password."),
+      T("Microsoft fragt, ob das Flugbuch auf seinen eigenen Ordner in OneDrive zugreifen darf. Tippe auf «Ja» oder «Akzeptieren».","Microsoft asks whether the logbook may access its own folder in OneDrive. Tap “Yes” or “Accept”."),
+      T("Du landest wieder im Flugbuch. Oben steht «Verbunden mit OneDrive». Der Abgleich startet und der Fortschritt erscheint unten. Fertig ist er, wenn «alles auf dem aktuellen Stand» steht.","You are back in the logbook. It says “Connected to OneDrive”. The sync starts and progress shows at the bottom. It is done when it says “everything up to date”.")]],
+    ["p",T("Auf jedem weiteren Gerät (Handy, anderer Computer):","On every further device (phone, other computer):")],
+    ["ol",[
+      T("Öffne das Flugbuch über den Link. Am Handy legst du es auf den Startbildschirm (Browser-Menü ▸ «Zum Startbildschirm hinzufügen»).","Open the logbook via the link. On a phone put it on the home screen (browser menu ▸ “Add to home screen”)."),
+      T("Öffne «Einstellungen» ▸ «Daten und Info» ▸ «Handy und Computer abgleichen» und tippe auf «Mit OneDrive verbinden».","Open “Settings” ▸ “Data and info” ▸ “Sync phone and computer” and tap “Connect to OneDrive”."),
+      T("Melde dich mit demselben Microsoft-Konto an und erlaube den Zugriff. Deine Flüge erscheinen nach und nach.","Sign in with the same Microsoft account and allow access. Your flights appear gradually.")]],
     ["p",T("Danach läuft der Abgleich von selbst: beim Öffnen und nach Änderungen. «Jetzt abgleichen» startet ihn von Hand.","After that the sync runs by itself: when you open the logbook and after changes. “Sync now” starts it by hand.")],
     ["ul",[
       T("Das Flugbuch sieht nur seinen eigenen Ordner im OneDrive-Ordner «Apps» und sonst nichts.","The logbook only sees its own folder inside the OneDrive folder “Apps” and nothing else."),
       T("Abgeglichen werden Flüge (mit IGC-Dateien), deine Eingaben, Startplätze, Ausrüstung und Flugreisen. Fotos und Videos noch nicht.","Synced: flights (with IGC files), your entries, launch sites, equipment and trips. Photos and videos not yet."),
       T("Wurde derselbe Eintrag auf zwei Geräten geändert, gilt die neuere Änderung.","If the same entry was changed on two devices, the newer change wins."),
+      T("Steht «Nicht verbunden» oder «Bitte erneut anmelden»: Tippe auf «Erneut anmelden». Bricht die Anmeldung ab, versuche es nochmals.","If it says “Not connected” or “Please sign in again”: tap “Sign in again”. If the sign-in is cancelled, try again."),
+      T("Mit «Trennen» löst du die Verbindung. Deine Flüge bleiben auf dem Gerät, die Dateien in OneDrive werden nicht gelöscht.","“Disconnect” ends the connection. Your flights stay on the device, the files in OneDrive are not deleted."),
       T("Fehlt etwas? Tippe erst auf «Jetzt abgleichen», dann auf «Aus Sicherung laden».","Something missing? First tap “Sync now”, then “Load from backup”.")]]],
   sw:[
     ["p",T("Du nutzt schon einen Flugbuch-Ordner am Computer? Dann ersetzt OneDrive nichts. Das Flugbuch führt deinen Ordner mit OneDrive zusammen und lädt zuerst deine vorhandenen Daten hoch. Wichtig: Verbinde zuerst das Gerät mit deinen vollständigen Daten.","Already using a logbook folder on your computer? Then OneDrive replaces nothing. The logbook merges your folder with OneDrive and first uploads your existing data. Important: connect the device with your complete data first.")],
@@ -5615,12 +5645,14 @@ function hlpSec(t,fill,open,id){const d=el("details","insec");if(id)d.id=id;if(o
 function renderHelp(){
   const en=prefs.lang==="en",B=infoBlocks(),F=(k)=>c=>infoRender(c,B[k][1]||B[k]);
   const keep=x=>{const o=x&&x.querySelector&&[...x.querySelectorAll("details")].filter(d=>d.open&&d.id).map(d=>d.id);return o||[]};
-  const top=$("#hlpTop"),bot=$("#hlpBottom"),od=$("#hlpOd"),bk=$("#hlpBk");if(!top||!bot)return;
+  const top=$("#hlpTop"),bot=$("#hlpBottom"),od=$("#hlpOd"),bk=$("#hlpBk"),dr=$("#hlpDir");if(!top||!bot)return;
   const was=new Set([...keep(top),...keep(bot)]);
-  top.textContent="";bot.textContent="";if(od)od.textContent="";if(bk)bk.textContent="";
+  top.textContent="";bot.textContent="";if(od)od.textContent="";if(bk)bk.textContent="";if(dr)dr.textContent="";
   top.append(hlpSec(B.start[0],F("start"),true,"hStart"));
+  top.append(hlpSec(B.where[0],F("where"),false,"hWhere"));
   top.append(hlpSec(B.first[0],F("first"),!flights.length,"hFirst"));
   if(od){infoRender(od,B.od);od.append(hlpSec(en?"I already use a logbook folder":"Ich nutze schon einen Flugbuch-Ordner",c=>infoRender(c,B.sw),false,"hSw"))}
+  if(dr)infoRender(dr,B.dir);
   if(bk)infoRender(bk,B.bk);
   bot.append(el("h3","hlph",en?"Help and notes":"Hilfe und Hinweise"));
   [["pages","hPages"],["upd","hUpd"],["buddies","hBud"],["internet","hNet"],["accuracy","hAcc"],["notes","hNote"],["tips","hTips"]].forEach(([k,id])=>{bot.append(hlpSec(B[k][0],F(k),false,id))});
@@ -7055,7 +7087,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
-EN["OneDrive-Abgleich"]="OneDrive sync";EN["Daten und Info"]="Data and info";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · gespeichert im Browser dieses Geräts"]=" · stored in this device's browser";EN["Auf diesem Gerät speichert das Flugbuch im Browser. Einen Flugbuch-Ordner gibt es nur in Chrome oder Edge am Computer. Mit dem OneDrive-Abgleich bleiben Handy und Computer auf demselben Stand."]="On this device the logbook stores data in the browser. A logbook folder only exists in Chrome or Edge on a computer. With OneDrive sync, phone and computer stay up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
+EN["OneDrive-Abgleich"]="OneDrive sync";EN["Daten und Info"]="Data and info";EN["Wo speichere ich meine Flüge?"]="Where do I store my flights?";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · gespeichert im Browser dieses Geräts"]=" · stored in this device's browser";EN["Auf diesem Gerät speichert das Flugbuch im Browser. Einen Flugbuch-Ordner gibt es nur in Chrome oder Edge am Computer. Mit dem OneDrive-Abgleich bleiben Handy und Computer auf demselben Stand."]="On this device the logbook stores data in the browser. A logbook folder only exists in Chrome or Edge on a computer. With OneDrive sync, phone and computer stay up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
   EN["Gleicht dein Flugbuch zwischen Handy und Computer über dein privates OneDrive ab. Das Flugbuch sieht dabei nur seinen eigenen Ordner im OneDrive-Ordner «Apps» und sonst nichts."]="Syncs your logbook between phone and computer via your private OneDrive. The logbook only sees its own folder inside the OneDrive folder “Apps” and nothing else.";
   EN["Abgeglichen werden Flüge (mit IGC-Dateien), deine Eingaben, Startplätze, Ausrüstung und Flugreisen. Fotos und Videos zu Flügen werden noch nicht übertragen. Auf jedem Gerät: einmal verbinden, dann läuft der Abgleich beim Öffnen und nach Änderungen von selbst. Pro Eintrag gilt die jüngste Änderung."]="Synced: flights (with IGC files), your entries, launch sites, equipment and trips. Photos and videos of flights are not transferred yet. On each device: connect once, then the sync runs by itself when you open the logbook and after changes. For each entry the most recent change wins.";
   EN["Willkommen im Flugbuch"]="Welcome to the logbook";EN["Auf diesem Gerät speichert das Flugbuch deine Flüge im Browser."]="On this device the logbook stores your flights in the browser.";
