@@ -628,6 +628,12 @@ table.st{font-size:.78rem}table.st th,table.st td{padding:6px 4px}
 #stats .tiles,#stats .tiles.rec{grid-template-columns:1fr 1fr;gap:8px}
 .tile{padding:7px 10px 8px}.tile .tk{font-size:.7rem}.tile .tv{font-size:1.2rem}.tile .ts{font-size:.68rem}
 .tile.big{padding:10px 12px}.tile.big .tv{font-size:1.4rem}
+.bsc{overflow-x:auto}svg.heat.cal{min-width:1325px}
+.duo{grid-template-columns:minmax(0,1fr)}
+#stats .tile{padding:6px 9px 7px}#stats .tile .tk{font-size:.68rem}#stats .tile .tv{font-size:1.1rem;white-space:normal}#stats .tile .ts{font-size:.66rem}
+#stats .tiles:not(.rec){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#stats .tiles.rec{gap:6px}
+#stats .fact{padding:7px 10px}#stats .fact b{font-size:1.15rem}#stats .fact span{font-size:.76rem}
+.rvcols{overflow-x:auto}.rvcol{flex:1 0 38px}
 .insec{margin-left:-12px;margin-right:-12px;border-radius:0;border-left:0;border-right:0}
 .sthead{margin-bottom:8px}
 }
@@ -2860,7 +2866,7 @@ function heatCal(L,year){
   const cs=13,pl=26,pt=18,W=pl+54*cs,H=pt+7*cs+4,MN=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],DN=["Mo","","Mi","","Fr","","So"],WL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
   const day=new Map();L.forEach(f=>{const d=new Date(f.ts),k=d.getMonth()*40+d.getDate(),o=day.get(k)||{h:0,n:0,fl:[]};o.h+=f.dur/3600;o.n++;o.fl.push(f);day.set(k,o)});
   const mx=Math.max(0.01,...[...day.values()].map(o=>o.h));HT.clear();
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Flugtage ${year}" class="heat">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Flugtage ${year}" class="heat cal">`;
   DN.forEach((n,i)=>{if(n)s+=`<text x="${pl-6}" y="${pt+i*cs+cs-3}" text-anchor="end">${n}</text>`});
   const d0=new Date(year,0,1),off=(d0.getDay()+6)%7;let lastM=-1;
   for(let d=new Date(d0);d.getFullYear()===year;d.setDate(d.getDate()+1)){
@@ -2890,7 +2896,7 @@ function barChart(items,label,cnt){
   items.forEach((it,i)=>{
     const h=it.v/mx*(H-pb-pt),x=pl+i*bw+bw*.18,w=bw*.64,y=H-pb-h;
     if(it.v>0)s+=`<rect class="bb" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${cnt?it.l+": "+it.n+" "+(en?(it.n===1?"flight":"flights"):(it.n===1?"Flug":"Flüge")):it.l+": "+dec(it.v,1)+" h, "+it.n+" Flüge"}</title></rect>`;
-    {const sl=/^\d{4}$/.test(String(it.l))&&n>7&&typeof mobQ!=="undefined"&&mobQ.matches?"’"+String(it.l).slice(2):it.l;s+=`<text x="${(x+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${sl}</text>`}
+    s+=`<text x="${(x+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${it.l}</text>`;
     if(it.v>0&&(i===top||n<=14))s+=`<text class="${i===top?"bv":"bv2"}" x="${(x+w/2).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle">${cnt?it.n:dec(it.v,1)}${i===top&&!cnt?" h":""}</text>`;
   });
   return s+"</svg>";
@@ -3419,7 +3425,7 @@ function renderStats(){
   let items;
   if(scope==="all"){items=[];for(let y=Math.max(...years);y>=Math.min(...years);y--){const l=flights.filter(f=>fYear(f)===y);items.push({l:String(y),v:l.reduce((a,f)=>a+f.dur,0)/3600,n:l.length})}}
   else items=MN.map((m,i)=>{const l=L.filter(f=>new Date(f.ts).getMonth()===i);return{l:m,v:l.reduce((a,f)=>a+f.dur,0)/3600,n:l.length}});
-  {const mkc=(ttl,it,lab,cnt)=>{const fg=el("div","twinc"),g=el("div");fg.append(el("h3","",ttl));g.innerHTML=barChart(it,lab,cnt);fg.append(g.firstChild);return fg};
+  {const mkc=(ttl,it,lab,cnt)=>{const fg=el("div","twinc"),g=el("div");fg.append(el("h3","",ttl));g.innerHTML=barChart(it,lab,cnt);const sv=g.firstChild;if(typeof mobQ!=="undefined"&&mobQ.matches&&it.length>7&&/^\d{4}$/.test(String(it[0].l))){sv.style.minWidth=it.length*46+"px";const sc=el("div","bsc");sc.append(sv);fg.append(sc)}else fg.append(sv);return fg};
    const tw2=el("div","twin");tw2.append(mkc(scope==="all"?"Flugstunden pro Jahr":"Flugstunden pro Monat",items,"Flugstunden",false),mkc(scope==="all"?"Flüge pro Jahr":"Flüge pro Monat",items.map(i=>({l:i.l,v:i.n,n:i.n})),"Flüge",true));S.append(tw2)}
   S.append(el("h3","",scope==="all"?"Wann im Jahr? (Flugzeit pro Monat)":"Flugtage "+scope));
   {const hw=el("div","heatw");hw.innerHTML=scope==="all"?heatYM(L,years):heatCal(L,+scope);S.append(hw);heatHover(hw)}
