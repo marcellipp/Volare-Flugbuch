@@ -719,6 +719,10 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 #bgbar .bgd div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}#bgbar .bgd .bge{color:var(--danger,#b3261e)}
 #bgbar .bgprog{height:2px;background:var(--line)}#bgbar .bgprog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 @keyframes bgrot{to{transform:rotate(360deg)}}
+.tw.gtw{overflow-x:auto!important}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
+.gsv .gc-date{width:10.2rem}.gsv .gc-cost{width:5.6rem}.gsv .gc-cost input{text-align:right}.gsv .gc-type{width:7.8rem}.gsv .gc-by{width:9rem}.gsv .gc-x{width:2.6rem}
+.gsv textarea{resize:none;overflow:hidden;line-height:1.35;min-height:2.3em;font-family:inherit;padding:6px 8px}
+@media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){.importbar button{font-size:.85rem}.bfilter input[type=search]{font-size:.85rem}.mrow .mfsx{display:none!important}}
 </style>
 </head>
 <body>
@@ -3564,7 +3568,7 @@ function hChk(g){
 /* Piktogramme für Gleitschirm, Gurtzeug und Notschirm (einfarbig, übernehmen die Textfarbe) */
 const GICON={
   glider:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21C9 8 39 8 45 21C37 16 11 16 3 21Z" fill="currentColor" fill-opacity=".18"/><path d="M12 15.5V19M20 14V17.5M28 14V17.5M36 15.5V19" stroke-width="1.4"/><path d="M6 20.5L23 37M17 18L23.4 37M24 17.5V37M31 18L24.6 37M42 20.5L25 37" stroke-width="1.2"/><circle cx="24" cy="39.5" r="2.6" fill="currentColor"/><path d="M24 42.2V46" /></svg>',
-  harness:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15L22 32H39Q44 32 44 28Q44 24 39 24H28L13 9Z" fill="currentColor" fill-opacity=".18"/><path d="M7 15L13 9" stroke-width="3.4"/><path d="M22 6L14 11M22 6L27 24" stroke-width="1.5"/><circle cx="22" cy="5" r="2.4" fill="currentColor"/><path d="M19 36H38" stroke-width="1.6"/><path d="M26 25L22 31" stroke-width="1.3"/></svg>',
+  harness:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 36Q3 32 8 31L30 27Q35 26 39 28L44 30Q46.5 32 44.5 35Q42 39 36 39L9 40Q3 40 3 36Z" fill="currentColor" fill-opacity=".85"/><path d="M3 36Q3 32 8 31Q10.5 35.5 9 40Q3 40 3 36Z" fill="currentColor" fill-opacity=".18"/><path d="M36 28Q37.5 21 42.5 21.5Q46 22.5 45 30.5Z" fill="currentColor" fill-opacity=".18"/><path d="M22.5 28L21 20M35 26L36.5 18" stroke-width="2.6"/><ellipse cx="20.6" cy="16.5" rx="2.3" ry="3.6" transform="rotate(8 20.6 16.5)"/><ellipse cx="36.9" cy="14.5" rx="2.3" ry="3.6" transform="rotate(8 36.9 14.5)"/></svg>',
   reserve:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22C5 8 43 8 43 22C38 18 33 20 24 22C15 20 10 18 5 22Z" fill="currentColor" fill-opacity=".18"/><path d="M5 22L22 38M14 17L23 38M24 22V38M34 17L25 38M43 22L26 38" stroke-width="1.2"/><rect x="19" y="38" width="10" height="7" rx="2" fill="currentColor" fill-opacity=".25"/></svg>'
 };
 const gIco=k=>{const s=el("span","gico");s.innerHTML=GICON[k]||"";return s};
@@ -4635,7 +4639,7 @@ function make3D(f,o){
     let tg=pilH;if(Math.hypot(b[0]-a[0],b[1]-a[1])>2)tg=Math.atan2(b[0]-a[0],b[1]-a[1]);
     /* Dummy: Lage und Kurs je nach Abspielgeschwindigkeit geglättet (sonst zittert er, weil GPS-Rauschen schneller vorbeizieht) */
     const wD=Math.max(2,(o.spd?o.spd():1)*.25),kd=Math.max(3,wD*1.5)/Math.max(1,f.dur),da=P(fr-kd),db=P(fr+kd);if(Math.hypot(db[0]-da[0],db[1]-da[1])>2)dumH=Math.atan2(db[0]-da[0],db[1]-da[1]);
-    const fast=!!(o.spd&&o.spd()>=5),chase=chm!=null?chm===1:fast;chT=chase;
+    const fast=!!(o.spd&&o.spd()>=5),chase=chm===1;chT=chase;
     if(fast||chase){const H=hdgSm(d);if(H){const q=fr*(N-1),i0=Math.floor(q),i1=Math.min(N-1,i0+1),t=q-i0;let df=H[i1]-H[i0];df=Math.atan2(Math.sin(df),Math.cos(df));tg=H[i0]+df*t}}
     /* Verfolger im Kreisflug: Blickrichtung bleibt auf der Einflugrichtung stehen (Kamera dreht nicht mit), Zielpunkt ist die Thermikmitte */
     let thIn=null;
@@ -5138,7 +5142,7 @@ function make3D(f,o){
     document.addEventListener("fullscreenchange",onFs);document.addEventListener("webkitfullscreenchange",onFs);
     stage._fsUpd=()=>{fsb.hidden=false;cmUpd()}}
   const sync=()=>{pi.value=Math.round(st.pitch*180/Math.PI);pv.show();try{const d=prep(),span=d?Math.max(300,d.z1-d.base):1000;zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}catch(e){}later()};
-  return{zoomIn:()=>{setTimeout(()=>{try{if(!pilotOk()&&st.zoom<2)zoomToMark()}catch(e){}},150)},el:box,side,stage,draw,show:ensureTer,focus,unfocus,follow,st,sync,msg,pilot:()=>pilotOk(),pilotOn:()=>pil,autoCm:()=>{if(chm!=null){chm=null;lkY=lkP=0;cmUpd()}}};
+  return{zoomIn:()=>{setTimeout(()=>{try{if(!pilotOk()&&st.zoom<2)zoomToMark()}catch(e){}},150)},el:box,side,stage,draw,show:ensureTer,focus,unfocus,follow,st,sync,msg,pilot:()=>pilotOk(),pilotOn:()=>pil,autoCm:()=>{}};
 }
 /* Fotos und Links (zum Beispiel YouTube) zum Flug: Fotos verkleinert im Flug-Eintrag, Videos nur als Link */
 const FM_MAX=12,VID_MAX=6;
@@ -5247,17 +5251,17 @@ function gField(g,lab,key,type,o){
   i.onchange=()=>{g[key]=i.value.trim();gSave(g);if(o.after)o.after()};w.append(l,i);return w;
 }
 function gRows(g,key,cols,mk,after){
-  const w=el("div","tw"),t=el("table","st"),hd=el("thead"),hr=el("tr");
-  cols.forEach(c=>hr.append(el("th","",c[0])));hr.append(el("th","",""));hd.append(hr);t.append(hd);
+  const w=el("div","tw gtw"),t=el("table","st gsv"),hd=el("thead"),hr=el("tr");
+  cols.forEach(c=>hr.append(el("th","gc-"+c[1],c[0])));hr.append(el("th","",""));hd.append(hr);t.append(hd);
   const bd=el("tbody");
   const build=()=>{bd.textContent="";(g[key]=g[key]||[]).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>{
     const tr=el("tr");
-    cols.forEach(([lab,k,type,opts])=>{const td=el("td"),i=type==="sel"?el("select"):el("input");
-      if(type==="sel")opts.forEach(x=>{const op=el("option","",x);op.value=x;i.append(op)});else i.type=type;
+    cols.forEach(([lab,k,type,opts])=>{const td=el("td","gc-"+k),i=type==="sel"?el("select"):k==="note"?el("textarea"):el("input");
+      if(type==="sel")opts.forEach(x=>{const op=el("option","",x);op.value=x;i.append(op)});else if(k!=="note")i.type=type;else{i.rows=1;const fit=()=>{i.style.height="auto";i.style.height=i.scrollHeight+"px"};i.addEventListener("input",fit);requestAnimationFrame(fit);setTimeout(fit,60)}
       i.value=r[k]||"";i.setAttribute("aria-label",lab);i.onchange=()=>{r[k]=i.value.trim();gSave(g);after()};td.append(i);tr.append(td)});
     const td=el("td"),d=el("button","ghost","✕");d.type="button";d.title="Eintrag löschen";d.setAttribute("aria-label","Eintrag löschen");
     d.onclick=()=>{g[key]=g[key].filter(x=>x!==r);gSave(g);build();after()};td.append(d);tr.append(td);bd.append(tr)})};
-  build();t.append(bd);w.append(t);
+  hr.lastChild.className="gc-x";build();t.append(bd);w.append(t);
   const add=el("button","","+ Eintrag hinzufügen");add.type="button";add.onclick=()=>{g[key].push(mk());gSave(g);build();after()};
   return[w,add];
 }
@@ -5272,7 +5276,7 @@ function gCard(g,view){
     else if(isH){s=hStat(g);if(g.model&&g.brand)m.push(g.brand);if(g.prot)m.push(g.prot);if(g.size)m.push("Grösse "+g.size);if(g.buy)m.push("gekauft "+fDate(isoMs(g.buy)));const ns=(g.svc||[]).length;m.push(ns+(ns===1?" Wartungseintrag":" Wartungseinträge"));{const n=gFl(g).length;if(n)m.push(n+(n===1?" Flug":" Flüge"))}
       stp.textContent=(+g.chkM?"Check fällig nach "+(+g.chkM)+" Monaten, gezählt ab dem letzten Check oder Service, sonst ab Kauf.":"Kein Check-Intervall eingetragen. Trage es unten ein, wenn der Hersteller regelmässige Checks vorschreibt.")+" Karabiner-Austausch alle "+(+g.karM||KAR_STD)+" Monate"+(+g.karM?"":" (Standard)")+", gezählt ab dem letzten Eintrag «Karabiner», sonst ab Kauf oder Herstellung."}
     else{s=rStat(g);if(g.model&&g.brand)m.push(g.brand);if(g.size)m.push(g.size);if(g.buy)m.push("gekauft "+fDate(isoMs(g.buy)));const np=(g.packs||[]).length;m.push(np+(np===1?" Packung":" Packungen"));{const n=gFl(g).length;if(n)m.push(n+(n===1?" Flug":" Flüge"))}{const ct=(g.packs||[]).reduce((a,x)=>a+(parseFloat(String(x.cost||"").replace(",","."))||0),0);stp.textContent="Packintervall: "+(+g.rep||12)+" Monate (je nach Hersteller anpassen). Das Intervall zählt ab der letzten Packung, sonst ab Kauf- oder Herstellungsdatum."+(ct>0?" Kosten der Packungen gesamt: CHF "+ct.toFixed(2).replace(".",",")+".":"")}}
-    dt.classList.toggle("gout",!!g.out);t2.textContent=m.join(" · ");renderDue();updCost();t3.textContent=s.t;t3.className="gb"+(s.ok===true?" ok":s.ok===false?" warn":"");
+    dt.classList.toggle("gout",!!g.out);{const L2=isG?s.L:gFl(g),tt=isG?s.tot+s.pre*3600:L2.reduce((a,f)=>a+f.dur,0);m=[L2.length+(L2.length===1?" Flug":" Flüge")+" · "+fDur(tt)]}t2.textContent=m.join(" · ");renderDue();updCost();t3.textContent=s.t;t3.className="gb"+(s.ok===true?" ok":s.ok===false?" warn":"");
   };
   sm.append(gIco(g.kind),t1,t2,t3);dt.classList.add("gk-"+g.kind);dt.append(sm,body);
   const F1=el("div","gfields"),F2=el("div","gfields"),F3=el("div","gfields");let F=F1;const fld=(l,k,t,o)=>F.append(gField(g,l,k,t,{after:refresh,...(o||{})}));
