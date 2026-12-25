@@ -725,7 +725,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 #bgbar .bgd div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}#bgbar .bgd .bge{color:var(--danger,#b3261e)}
 #bgbar .bgprog{height:2px;background:var(--line)}#bgbar .bgprog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 @keyframes bgrot{to{transform:rotate(360deg)}}
-.tw.gtw{overflow-x:auto!important}.cl{font-size:.9rem;line-height:1.5;margin:8px 0}.cl.hint{color:var(--muted);font-size:.85rem}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
+.tw.gtw{overflow-x:auto!important}.hidbox{margin:10px 0 0}.hidrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.hidtx{display:flex;flex-direction:column;gap:1px;min-width:0}.hidtx span{font-size:.9rem}.hidtx small{overflow-wrap:anywhere}.hidact{display:flex;gap:6px;flex-wrap:wrap}.hidbox>button{margin-top:10px}.cl{font-size:.9rem;line-height:1.5;margin:8px 0}.cl.hint{color:var(--muted);font-size:.85rem}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
 .gsv .gc-date{width:10.2rem}.gsv .gc-cost{width:5.6rem}.gsv .gc-cost input{text-align:right}.gsv .gc-type{width:7.8rem}.gsv .gc-by{width:9rem}.gsv .gc-x{width:2.6rem}
 .gsv textarea{resize:none;overflow:hidden;line-height:1.35;min-height:2.3em;font-family:inherit;padding:6px 8px}
 @media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){.importbar button{font-size:.85rem}.bfilter input[type=search]{font-size:.85rem}.mrow .mfsx{display:none!important}}
@@ -772,9 +772,9 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
     <div class="menu">
       <button type="button" class="mbtn" id="bDataM" aria-haspopup="true" aria-expanded="false">Einstellungen ▾</button>
       <div class="mpop mpopr" hidden role="menu">
+        <button id="mInfo">Info</button>
         <button id="mData">Daten</button>
         <button id="mSet">Pilot &amp; Darstellung</button>
-        <button id="mInfo">Info</button>
       </div>
     </div>
   </div>
@@ -890,7 +890,7 @@ const dec=(n,d=1)=>n.toFixed(d).replace(".",",");
 let db=null,flights=[],sites=[],sel=null,downloads=null;
 let foreignFl=[],fgMode=false,mainFl=null,mainSel=null,fgT=0;
 const fgSort=(a,b)=>(b.added||0)-(a.added||0)||b.ts-a.ts;
-let fm=false,fileH=new Map(),hiddenIds=new Set(),dataPrev={},dirtyT=0;
+let fm=false,fileH=new Map(),hiddenIds=new Set(),dataPrev={},dirtyT=0,hidInfo=[];
 const META=["vehG","vehGt","site","siteAuto","country","brand","gtype","tandem","guest","notes","buddies","noStat","gid","hid","rid","media","videos","links","wx","gnd","ter","fav","landG","landGT","bud","upd","tzm","tzl","tzs","tzn","tzc"],METASET=new Set([...META,"name"]);
 let mapBase=(()=>{try{return localStorage.getItem("fb_base")==="topo"?"topo":"esri"}catch(e){return"esri"}})(),allCol="flug",KEEPV=null,SNAPV=null,KEEPP=null,PLAYS=null;
 let showXc=true;try{showXc=localStorage.getItem("fb_xc")!=="0"}catch(e){}
@@ -6410,7 +6410,7 @@ function updDir(){
   $("#bDir").hidden=false;$("#bDirSync").hidden=!(canDir&&dirH);
   $("#bDir").textContent=dirH?"Flugbuch-Ordner: "+dirH.name+" (ändern)":"Flugbuch-Ordner wählen";
   $("#bDirSync").textContent=fm?"Ordner neu einlesen":"Mit Flugbuch-Ordner abgleichen";
-  $("#bUnhide").hidden=!(fm&&hiddenIds.size);$("#bUnhide").textContent="Ausgeblendete Flüge einblenden ("+hiddenIds.size+")";
+  $("#bUnhide").hidden=!(fm&&hiddenIds.size);$("#bUnhide").textContent="Ausgeblendete Flüge verwalten ("+hiddenIds.size+")";hidRender();
 }
 /* Ordner-Modus: Der Flugbuch-Ordner ist die einzige Quelle. Flüge werden nie im Browser gespeichert.
    Im Ordner liegen: die IGC-Dateien, flugbuch-daten.json (deine Eingaben und Startplätze) und flugbuch-cache.json (nur Beschleuniger, darf gelöscht werden). */
@@ -6506,7 +6506,7 @@ async function loadFolder(){
   const data=(await readJSON("flugbuch-daten.json"))||{},cache=((await readJSON("flugbuch-cache.json"))||{}).items||{};
   dataPrev=data;hiddenIds=new Set(data.hidden||[]);sites=(data.sites||[]).slice();gear=(data.gear||[]).filter(x=>x&&typeof x.id==="string").slice();trips=(Array.isArray(data.trips)?data.trips:[]).filter(x=>x&&typeof x.id==="string");if(data.prefs&&typeof data.prefs==="object"){prefs={...prefs,...data.prefs};try{localStorage.setItem("fb_prefs",JSON.stringify(prefs))}catch(e){}applyPrefs()}
   const ents=[];await listIgc(dirH,"",ents,0);
-  const out=[],seen=new Set(),nc={};let parsed=0,bad=0;fileH.clear();fullC={id:null,t:null};
+  const out=[],seen=new Set(),nc={};let parsed=0,bad=0;fileH.clear();hidInfo=[];fullC={id:null,t:null};
   for(let i=0;i<ents.length;i++){
     const[path,h]=ents[i];let file;try{file=await h.getFile()}catch(e){bad++;continue}
     const key=path+"|"+file.size+"|"+file.lastModified;let f=cache[key];
@@ -6515,6 +6515,7 @@ async function loadFolder(){
     if(seen.has(f.id))continue;seen.add(f.id);
     f.name=path;fileH.set(f.id,h);f.site=f.site??"";f.notes=f.notes??"";
     if(!hiddenIds.has(f.id)){const m=(data.flights||{})[f.id];if(m)Object.assign(f,m);applyIgc(f);out.push(f)}
+    else{const m=(data.flights||{})[f.id]||{};hidInfo.push({id:f.id,name:path,ts:f.ts,tzm:f.tzm,noTime:f.noTime,site:m.site||f.site||f.igcSite||"",dur:f.dur,max:f.max,media:m.media,videos:m.videos})}
     if(i%10===9){msg("Lese Flugbuch-Ordner … "+(i+1)+"/"+ents.length);await new Promise(r=>setTimeout(r,0))}
   }
   for(const m of data.manual||[])if(m&&m.manual&&typeof m.id==="string"&&Number.isFinite(m.ts)&&Number.isFinite(m.dur)&&!seen.has(m.id)){seen.add(m.id);out.push(m)}
@@ -6578,7 +6579,29 @@ $("#bReeval").onclick=async()=>{
   for(const f of flights){if(!f.raw)continue;try{const p=parseIGC(f.raw);if(!p){bad++;continue}f.igcSite=p.igcSite;f.igcBrand=p.igcBrand;f.igcType=p.igcType;f.igcV=1;for(const k of DER)f[k]=p[k];f.tv=p.tv;dbPut(f);n++}catch(e){bad++}}
   renderAll();msg.textContent=n+" Flüge neu ausgewertet"+(bad?", "+bad+" nicht möglich":"")+".";
 };
-$("#bUnhide").onclick=async()=>{hiddenIds.forEach(id=>tombSet("f:"+id,-Date.now()));hiddenIds.clear();await writeData();await loadFolder()};
+let hidOpen=false;
+function hidRender(){
+  let b=$("#hidBox");const btn=$("#bUnhide");
+  if(!hidOpen||!fm||!hiddenIds.size){if(b)b.remove();if(!hiddenIds.size)hidOpen=false;return}
+  if(!b){b=el("div","hidbox");b.id="hidBox";btn.closest(".gacts").after(b)}
+  b.textContent="";
+  b.append(el("p","cl","Diese Flüge sind im Flugbuch ausgeblendet. Die IGC-Datei liegt weiter im Ordner. Du kannst einen Flug wieder einblenden oder samt IGC-Datei, Fotos und Videos endgültig löschen."));
+  const known=new Set(hidInfo.map(x=>x.id));
+  const rows=hidInfo.slice().sort((x,y)=>(y.ts||0)-(x.ts||0));
+  rows.forEach(h=>{
+    const r=el("div","hidrow"),t=el("div","hidtx");
+    t.append(el("b","",h.ts?fDT(h):"Ohne Datum"),el("span","",(h.site||"Ohne Startplatz")+(h.dur?" · "+fDur(h.dur):"")+(h.max!=null?" · "+Math.round(h.max)+" m":"")),el("small","sub",h.name));
+    const a=el("div","hidact"),e1=el("button","ghost sm","Einblenden"),e2=el("button","danger sm","Endgültig löschen");e1.type=e2.type="button";
+    e1.onclick=async()=>{hiddenIds.delete(h.id);tombSet("f:"+h.id,-Date.now());await writeData();await loadFolder()};
+    e2.onclick=async()=>{
+      if(!await askConfirm("Diesen Flug endgültig löschen?\n\n"+(h.ts?fDT(h):"Ohne Datum")+" · "+(h.site||"Ohne Startplatz")+(h.dur?" · "+fDur(h.dur):"")+"\nDatei: "+h.name+"\n\nDie IGC-Datei, die Fotos und die Videos werden aus dem Flugbuch-Ordner entfernt. Das lässt sich nicht rückgängig machen.","Endgültig löschen",true))return;
+      if(!await purgeFlight({id:h.id,name:h.name,media:h.media,videos:h.videos})){$("#msg").textContent="Der Flug konnte nicht gelöscht werden (Zugriff auf den Ordner erlaubt?).";return}
+      hidInfo=hidInfo.filter(x=>x.id!==h.id);hiddenIds.delete(h.id);$("#msg").textContent="Flug gelöscht.";updDir()};
+    a.append(e1,e2);r.append(t,a);b.append(r)});
+  hiddenIds.forEach(id=>{if(!known.has(id)){const r=el("div","hidrow"),t=el("div","hidtx");t.append(el("b","","Datei nicht gefunden"),el("small","sub",id));const a=el("div","hidact"),e1=el("button","ghost sm","Einblenden");e1.type="button";e1.onclick=async()=>{hiddenIds.delete(id);tombSet("f:"+id,-Date.now());await writeData();await loadFolder()};a.append(e1);r.append(t,a);b.append(r)}});
+  const all=el("button","ghost sm","Alle einblenden");all.type="button";all.onclick=async()=>{hiddenIds.forEach(id=>tombSet("f:"+id,-Date.now()));hiddenIds.clear();await writeData();await loadFolder()};b.append(all);
+}
+$("#bUnhide").onclick=()=>{hidOpen=!hidOpen;hidRender()};
 $("#bDirSync").onclick=()=>fm?loadFolder():dirSync();
 
 /* ---------- Start ---------- */
