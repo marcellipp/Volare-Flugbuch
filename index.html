@@ -4586,7 +4586,7 @@ function make3D(f,o){
     return v};
   const ckL0=(a,b)=>prefs.lang==="en"?b:a;
   let pil=false;try{pil=localStorage.getItem("fb_v3pil")==="1"}catch(e){}
-  let thS=0,thR=0,thCen=null,thCache=new Map(),thD=null,lookT=0,inPil=false,pilH=null,pilT=0,lkY=0,lkP=0,pilPos=null,dumP=null,chb=0,dumH=0,chd=110,chm=null,chT=false,btx=true,aimY=null,aimP=0,aimT=0,liftS=0,rlS=0,dumRl=0,fallT0=null,fallP=0;try{btx=localStorage.getItem("fb_btx")!=="0"}catch(e){}try{localStorage.removeItem("fb_chm")}catch(e){}try{const q=+localStorage.getItem("fb_chd");if(q>=12&&q<=400)chd=q}catch(e){}
+  let frX=0,frY=0,thS=0,thR=0,thCen=null,thCache=new Map(),thD=null,lookT=0,inPil=false,pilH=null,pilT=0,lkY=0,lkP=0,pilPos=null,dumP=null,chb=0,dumH=0,chd=110,chm=null,chT=false,btx=true,aimY=null,aimP=0,aimT=0,liftS=0,rlS=0,dumRl=0,fallT0=null,fallP=0;try{btx=localStorage.getItem("fb_btx")!=="0"}catch(e){}try{localStorage.removeItem("fb_chm")}catch(e){}try{const q=+localStorage.getItem("fb_chd");if(q>=12&&q<=400)chd=q}catch(e){}
   const pilotOk=()=>pil&&!!o.spd&&o.spd()<=30;
   /* weites Gelände und feineres Luftbild für die Pilotenansicht nachladen */
   const ensureP=()=>{
@@ -4695,6 +4695,12 @@ function make3D(f,o){
       E=[pv[0]+v[0],pv[1]+v[1],pv[2]+v[2]];
       try{const gz=terH(d,E[0],E[1]);if(isFinite(gz)&&gz>-1e8&&E[2]<gz+8)E[2]=gz+8}catch(e){}
     }
+    /* Bildausschnitt: verlässt der Schirm den sicheren Bereich, schwenkt die Kamera sanft nach, bis er wieder drin ist */
+    if(chb>.5&&dumP&&cv.width>50){const w=cv.width,h=cv.height,F=Math.min(w,h)*1.2,Hx=Math.atan(w/2/F)*.6,Hu=Math.atan(h/2/F)*.6,Hd=Math.atan(h/2/F)*.4,
+        gx=dumP[0]-E[0],gy=dumP[1]-E[1],gz=dumP[2]+4-E[2],wr2=a=>Math.atan2(Math.sin(a),Math.cos(a)),ex=wr2(Math.atan2(gx,gy)-ywo),ey=Math.atan2(gz,Math.hypot(gx,gy))+pko;
+      const tx=Math.abs(ex)>Hx?ex-Math.sign(ex)*Hx:0,ty=ey>Hu?ey-Hu:ey<-Hd?ey+Hd:0,kk=1-Math.exp(-dt/.35);
+      frX+=(tx-frX)*kk;frY+=(ty-frY)*kk;ywo+=frX;pko-=frY;if(Math.abs(tx-frX)>.002||Math.abs(ty-frY)>.002)later()}
+    else{frX=frY=0}
     const yw=ywo+lkY*(1-chb),pitch=Math.max(-(50+36*(1-chb))*Math.PI/180,Math.min(80*Math.PI/180,pko+lkP*(1-chb))),Dp=6,R0=Math.max(Math.hypot(d.hx,d.hy),(d.z1-d.base)/2)*.72,cp=Math.cos(pitch),sp=Math.sin(pitch);
     return{yaw:yw,pitch,zoom:R0*2.35/Dp,ex:1,px:0,py:0,tx:E[0]+Dp*cp*Math.sin(yw)-d.cx,ty:E[1]+Dp*cp*Math.cos(yw)-d.cy,tz:E[2]-Dp*sp-d.cz}
   };
