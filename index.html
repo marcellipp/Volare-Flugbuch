@@ -4656,20 +4656,21 @@ function make3D(f,o){
     dumP=chb>.002?posSm(d,fr,wD):c0;
     /* Cockpit: nach kurzer Zeit ohne Wischen schwenkt der Blick sanft zurück nach vorne (leicht nach unten) */
     if(chb<.5&&(lkY||lkP)&&now-lookT>2500){const kk=1-Math.exp(-dt/.7);lkY-=lkY*kk;lkP-=lkP*kk;if(Math.abs(lkY)<.004&&Math.abs(lkP)<.004)lkY=lkP=0;else later()}
-    let E=c0,pb=6*Math.PI/180,ywo=pilH,pko=pb;
+    let E=c0,pb=6*Math.PI/180,ywo=pilH,pko=pb,pvT=null;
     if(chb>.002){
       hdgSm(d);const S0=posSm(d,fr),spN=o.spd?o.spd():1,ek=a=>1-Math.exp(-dt/a),wp=a=>Math.atan2(Math.sin(a),Math.cos(a));
       /* Thermik: die Kamera steht ruhig über der Thermikmitte (nur die Höhe folgt) und hält so weit Abstand, dass der ganze Kreis im Bild bleibt */
       thS+=(((thIn&&thCen)?1:0)-thS)*(1-Math.exp(-dt/1.2));
       const S=thCen&&thS>.002?[S0[0]+(thCen[0]-S0[0])*thS,S0[1]+(thCen[1]-S0[1])*thS,S0[2]]:S0;
       /* Kamera hängt hinter der geglätteten Bahn, immer 19,5° über dem Dummy */
-      const Rh0=chd*(1+Math.min(.35,Math.max(0,(spN-5)*.012))),Rh=Rh0+(Math.max(55,Math.min(170,thR*3+25))-Rh0)*thS,up=Math.max(5,Rh*Math.tan(19.5*Math.PI/180)),az=pilH+Math.PI;
+      const Rh0=chd*(1+Math.min(.35,Math.max(0,(spN-5)*.012))),Rh=Rh0+(Math.max(50,Math.min(105,thR*2+20))-Rh0)*thS,up=Math.max(5,Rh*Math.tan(19.5*Math.PI/180)),az=pilH+Math.PI;
       const Ec=[S[0]+Math.sin(az)*Rh,S[1]+Math.cos(az)*Rh,S[2]+up];
       /* Blickpunkt: Dummy, bei hoher Geschwindigkeit eher die geglättete Bahn */
       const aw=Math.max(.3,Math.min(1,1.25-spN*.04)),Tg=[S[0]+(dumP[0]-S[0])*aw,S[1]+(dumP[1]-S[1])*aw,S[2]+(dumP[2]+4-S[2])*aw];
       {if(thS>.01&&thCen){const k=thS;Tg[0]+=(thCen[0]-Tg[0])*k;Tg[1]+=(thCen[1]-Tg[1])*k}
         /* Vorausschau: der Blick geht etwas auf den kommenden Track */
         if(!(lkY||lkP)&&thS<.99){const La=P(fr+4/Math.max(1,f.dur)),k=.3*(1-thS);Tg[0]+=(La[0]-Tg[0])*k;Tg[1]+=(La[1]-Tg[1])*k;Tg[2]+=(La[2]-Tg[2])*k}}
+      pvT=[Tg[0],Tg[1],Tg[2]];
       /* Gelände: die Kamera steigt, wenn ein Hang die Sicht auf den Dummy verdeckt */
       let lt=0;try{const g0=terH(d,Ec[0],Ec[1]);if(isFinite(g0)&&g0>-1e8)lt=Math.max(lt,g0+20-Ec[2]);for(let k2=1;k2<=6;k2++){const t=k2/7,gz=terH(d,Ec[0]+(Tg[0]-Ec[0])*t,Ec[1]+(Tg[1]-Ec[1])*t);if(isFinite(gz)&&gz>-1e8)lt=Math.max(lt,(gz+6-Tg[2]*t)/(1-t)-Ec[2])}}catch(e){}
       lt=Math.max(0,Math.min(120,lt));liftS+=(lt-liftS)*ek(lt>liftS?.35:1.6);Ec[2]+=liftS;
@@ -4687,7 +4688,7 @@ function make3D(f,o){
       hdgSm(d);const Ua=hdgU.get(d.X);if(Ua){const dts=f.dur/Math.max(1,N-1),w4=Math.max(1,Math.round(4/dts)),qi=Math.round(fr*(N-1)),ia=Math.max(0,qi-w4),ib=Math.min(N-1,qi+w4);if(ib>ia){const om=(Ua[ib]-Ua[ia])/((ib-ia)*dts),vv=Math.hypot(d.X[ib]-d.X[ia],d.Y[ib]-d.Y[ia])/((ib-ia)*dts);rlS+=(Math.max(-.75,Math.min(.75,Math.atan(om*vv/9.81)))-rlS)*(1-Math.exp(-dt/.3))}}
       dumRl=rlS;fallP=0}
     if(chb>.002&&(lkY||lkP)){
-      const pv=[dumP[0],dumP[1],dumP[2]+4],u=[Math.sin(ywo),Math.cos(ywo)];let v=[E[0]-pv[0],E[1]-pv[1],E[2]-pv[2]];
+      const pv=pvT||[dumP[0],dumP[1],dumP[2]+4],u=[Math.sin(ywo),Math.cos(ywo)];let v=[E[0]-pv[0],E[1]-pv[1],E[2]-pv[2]];
       const a=v[0]*u[0]+v[1]*u[1],z=v[2],eps=Math.atan2(z,-a),th=Math.max(-60*Math.PI/180,Math.min(85*Math.PI/180,eps+lkP*chb))-eps,na=-((-a)*Math.cos(th)-z*Math.sin(th)),nz=z*Math.cos(th)+(-a)*Math.sin(th);
       v=[v[0]+(na-a)*u[0],v[1]+(na-a)*u[1],nz];pko+=th;
       const ph=-lkY*chb,cs=Math.cos(ph),sn=Math.sin(ph);v=[v[0]*cs+v[1]*sn,-v[0]*sn+v[1]*cs,v[2]];ywo+=ph;
